@@ -1,0 +1,147 @@
+import { Link } from 'react-router-dom';
+import { WEEKS, MONTHS, weekKeys } from '../data/roadmap';
+import { CERTS } from '../data/career';
+import { lessonById } from '../data/modules';
+import { useStore, currentWeek, toggleDone, journalStreak } from '../lib/store';
+import { overall, skills, weekProgress } from '../lib/progress';
+import { Card, Page, Progress, Stat, Check, Badge, fmt } from '../components/ui';
+
+function Radar({ data }: { data: { k: string; v: number }[] }) {
+  const size = 260;
+  const c = size / 2;
+  const r = 90;
+  const pt = (i: number, val: number) => {
+    const a = (Math.PI * 2 * i) / data.length - Math.PI / 2;
+    return [c + Math.cos(a) * r * val, c + Math.sin(a) * r * val];
+  };
+  const poly = data.map((d, i) => pt(i, Math.max(0.03, d.v / 100)).join(',')).join(' ');
+  return (
+    <svg viewBox={`-40 -10 ${size + 80} ${size + 20}`} className="mx-auto w-full max-w-[320px]">
+      {[0.25, 0.5, 0.75, 1].map((s) => (
+        <polygon key={s} points={data.map((_, i) => pt(i, s).join(',')).join(' ')} fill="none" stroke="#e4e0d5" />
+      ))}
+      {data.map((_, i) => {
+        const [x, y] = pt(i, 1);
+        return <line key={i} x1={c} y1={c} x2={x} y2={y} stroke="#e4e0d5" />;
+      })}
+      <polygon points={poly} fill="rgba(16,185,129,0.25)" stroke="#10b981" strokeWidth={2} />
+      {data.map((d, i) => {
+        const [x, y] = pt(i, 1.22);
+        return (
+          <text key={d.k} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize="15" fontWeight="700" fill="#334155">
+            {d.k} {Math.round(d.v)}%
+          </text>
+        );
+      })}
+    </svg>
+  );
+}
+
+export default function Dashboard() {
+  const s = useStore((x) => x);
+  const wk = currentWeek(s);
+  const week = WEEKS[wk];
+  const wp = weekProgress(s, wk);
+  const o = overall(s);
+  const streak = journalStreak(s.journal);
+  const keys = weekKeys(week);
+  const labels = [...week.theory, ...week.practice, week.deliverable];
+  const todo = keys.map((k, i) => ({ k, label: labels[i] })).filter((x) => !s.done[x.k]).slice(0, 6);
+  const nextCerts = CERTS.filter((c) => c.priority === 3 && s.certs[c.id]?.status !== 'done').slice(0, 4);
+  const month = MONTHS[week.month];
+  const daysLeft = Math.max(0, Math.ceil((new Date(s.startDate).getTime() + (s.track === 'intensive' ? 16 : 20) * 7 * 86400000 - Date.now()) / 86400000));
+
+  return (
+    <Page title="Привет! Продолжаем путь 👋" subtitle={`Старт: ${new Date(s.startDate).toLocaleDateString('ru-RU')} · трек «${s.track === 'intensive' ? 'Интенсив 16 нед.' : 'Стандарт 20 нед.'}» · до финиша ${daysLeft} дн.`}>
+      <div className="grid gap-5 lg:grid-cols-3">
+        <Card className="lg:col-span-2 bg-ink text-white border-ink">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`h-2.5 w-2.5 rounded-full ${month.color}`} />
+            <span className="text-sm font-semibold text-slate-300">Месяц {week.month} · {month.title}</span>
+          </div>
+          <h2 className="mt-2 text-2xl font-extrabold">Неделя {week.n}. {week.title}</h2>
+          <p className="mt-2 text-slate-300">{week.goal}</p>
+          <div className="mt-4 flex items-center gap-3">
+            <Progress value={wp.pct} className="bg-white/15" />
+            <span className="shrink-0 text-sm font-bold tabular-nums">{wp.done}/{wp.total}</span>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link to={`/roadmap/${week.n}`} className="rounded-xl bg-mint px-4 py-2 text-sm font-bold text-ink hover:bg-emerald-400">Открыть неделю →</Link>
+            {week.lessons.slice(0, 2).map((id) => {
+              const l = lessonById(id);
+              return l ? (
+                <Link key={id} to={`/learn/${id}`} className="rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">
+                  📖 {l.title}
+                </Link>
+              ) : null;
+            })}
+          </div>
+        </Card>
+        <Card>
+          <div className="text-sm font-bold text-slate-500">Карта навыков</div>
+          <Radar data={skills(s)} />
+        </Card>
+      </div>
+
+      <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <Stat label="Роадмап" value={`${o.roadmapPct}%`} sub={`${o.roadmapDone} из ${o.roadmapTotal} пунктов`} />
+        <Stat label="Задачи" value={o.sql + o.excel + o.py} sub={`SQL ${o.sql}/${o.sqlTotal} · Excel ${o.excel}/${o.excelTotal} · Py ${o.py}/${o.pyTotal}`} />
+        <Stat label="Часы обучения" value={fmt(o.hours, 1)} sub={`цель 400–500 ч · серия ${streak} дн. 🔥`} />
+        <Stat label="Сертификаты" value={o.certs} sub="цель: 6+, PL-300 обязательно" />
+      </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="text-lg font-extrabold">Задачи недели</h3>
+            <Link to={`/roadmap/${week.n}`} className="text-sm font-semibold text-emerald-700 hover:underline">все пункты →</Link>
+          </div>
+          {todo.length === 0 ? (
+            <p className="text-slate-500">Неделя закрыта 🎉 Переходи к следующей или повтори карточки.</p>
+          ) : (
+            todo.map((t) => (
+              <Check key={t.k} checked={!!s.done[t.k]} onChange={() => toggleDone(t.k)}>
+                {t.label}
+              </Check>
+            ))
+          )}
+        </Card>
+        <Card>
+          <h3 className="mb-2 text-lg font-extrabold">Ключевые сертификаты</h3>
+          <ul className="space-y-2">
+            {nextCerts.map((c) => (
+              <li key={c.id} className="flex items-start justify-between gap-2 text-[15px]">
+                <span>
+                  <span className="font-semibold">{c.name}</span>
+                  <span className="block text-xs text-slate-500">{c.provider} · {c.week}</span>
+                </span>
+                <Badge tone={s.certs[c.id]?.status === 'progress' ? 'amber' : 'slate'}>{s.certs[c.id]?.status === 'progress' ? 'в процессе' : 'впереди'}</Badge>
+              </li>
+            ))}
+          </ul>
+          <Link to="/certs" className="mt-3 inline-block text-sm font-semibold text-emerald-700 hover:underline">трекер сертификатов →</Link>
+        </Card>
+      </div>
+
+      <Card className="mt-5">
+        <h3 className="mb-3 text-lg font-extrabold">Прогресс по неделям</h3>
+        <div className="grid grid-cols-7 gap-2 sm:grid-cols-11 md:grid-cols-[repeat(21,minmax(0,1fr))]">
+          {WEEKS.map((w) => {
+            const p = weekProgress(s, w.n).pct;
+            return (
+              <Link
+                key={w.n}
+                to={`/roadmap/${w.n}`}
+                title={`Неделя ${w.n}: ${w.title} — ${p}%`}
+                className={`flex aspect-square items-center justify-center rounded-lg text-xs font-bold transition hover:scale-105 ${w.n === wk ? 'ring-2 ring-ink ring-offset-2' : ''}`}
+                style={{ background: p === 0 ? '#ece8dc' : `rgba(16,185,129,${0.2 + (p / 100) * 0.8})`, color: p > 60 ? 'white' : '#0f1b2d' }}
+              >
+                {w.n}
+              </Link>
+            );
+          })}
+        </div>
+      </Card>
+    </Page>
+  );
+}
