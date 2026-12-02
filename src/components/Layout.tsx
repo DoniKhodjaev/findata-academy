@@ -15,11 +15,13 @@ const NAV: { group: string; items: { to: string; label: string; icon: string }[]
   {
     group: 'Практика',
     items: [
+      { to: '/practice', label: 'Практикумы с файлами', icon: '📂' },
       { to: '/sql', label: 'SQL-песочница', icon: '🗄️' },
       { to: '/excel', label: 'Excel и калькуляторы', icon: '📗' },
       { to: '/python', label: 'Python-песочница', icon: '🐍' },
       { to: '/quiz', label: 'Тесты', icon: '✅' },
       { to: '/reference', label: 'Справочник и карточки', icon: '🧠' },
+      { to: '/present', label: 'Презентации', icon: '🎤' },
     ],
   },
   {

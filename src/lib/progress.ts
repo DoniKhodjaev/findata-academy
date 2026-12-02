@@ -5,6 +5,16 @@ import { EXCEL_TASKS } from '../data/excelTasks';
 import { PY_TASKS } from '../data/pyTasks';
 import { CERTS } from '../data/career';
 import type { State } from './store';
+import { LABS } from '../data/practice';
+import { isCorrect } from './answers';
+import { PRACTICE_ANSWERS } from '../data/practice';
+
+export function labsDone(s: State) {
+  return LABS.filter((lab) => {
+    const ok = lab.questions.every((q) => isCorrect(q, PRACTICE_ANSWERS[lab.id]?.[q.id], s.practice?.[`${lab.id}:${q.id}`]) === true);
+    return ok && (!lab.upload || !!s.uploads?.[lab.id]?.ok);
+  }).length;
+}
 
 export function weekProgress(s: State, n: number) {
   const keys = weekKeys(WEEKS[n]);
@@ -35,6 +45,8 @@ export function overall(s: State) {
     pyTotal: PY_TASKS.length,
     certs,
     hours,
+    labs: labsDone(s),
+    labsTotal: LABS.length,
   };
 }
 
@@ -53,6 +65,7 @@ export function skills(s: State) {
     { k: 'Power BI', v: (lessonPct('powerbi') * 0.6 + quiz('powerbi') * 0.4) * 100 },
     { k: 'Python', v: (lessonPct('python') * 0.4 + solved(s.py, PY_TASKS.length) * 0.4 + quiz('python') * 0.2) * 100 },
     { k: 'Статистика', v: (lessonPct('stats') * 0.6 + quiz('stats') * 0.4) * 100 },
+    { k: 'Презентации', v: (lessonPct('present') * 0.5 + quiz('present') * 0.2 + (s.uploads?.['present-redo']?.ok ? 0.3 : 0)) * 100 },
     { k: 'Карьера', v: lessonPct('career') * 100 },
   ];
 }

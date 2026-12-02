@@ -10,6 +10,8 @@ import { QuizList, QuizPage } from './pages/Quiz';
 import { Certs, Portfolio, Brand, Jobs } from './pages/Career';
 import Journal from './pages/Journal';
 import Settings from './pages/Settings';
+import { PracticeList, LabPage } from './pages/Practice';
+import Present from './pages/Present';
 
 // Тяжёлые песочницы грузятся только при открытии
 const SqlLab = lazy(() => import('./pages/SqlLab'));
@@ -31,6 +33,9 @@ export default function App() {
             <Route path="/excel" element={<ExcelLab />} />
             <Route path="/python" element={<PyLab />} />
             <Route path="/reference" element={<Reference />} />
+            <Route path="/practice" element={<PracticeList />} />
+            <Route path="/practice/:id" element={<LabPage />} />
+            <Route path="/present" element={<Present />} />
             <Route path="/quiz" element={<QuizList />} />
             <Route path="/quiz/:id" element={<QuizPage />} />
             <Route path="/certs" element={<Certs />} />

@@ -45,6 +45,8 @@ export interface State {
   journal: JournalEntry[];
   cards: Record<string, CardState>;
   notes: Record<string, string>;
+  practice: Record<string, string>; // 'labId:qId' -> ответ пользователя
+  uploads: Record<string, { ok: boolean; passed: number; total: number; date: string }>;
   brand: { posts: number; connections: number; followers: number; commits: number; inbound: number };
 }
 
@@ -72,6 +74,8 @@ function initial(): State {
     journal: [],
     cards: {},
     notes: {},
+    practice: {},
+    uploads: {},
     brand: { posts: 0, connections: 0, followers: 0, commits: 0, inbound: 0 },
   };
 }
@@ -126,6 +130,8 @@ export function isFresh(s: State) {
     !s.journal.length &&
     !Object.keys(s.cards).length &&
     !Object.values(s.notes).some(Boolean) &&
+    !Object.values(s.practice ?? {}).some(Boolean) &&
+    !Object.keys(s.uploads ?? {}).length &&
     !Object.values(s.brand).some(Boolean)
   );
 }

@@ -1,0 +1,87 @@
+{
+  "excel-clean": {
+    "rows_raw": 425,
+    "dups": 25,
+    "orders": 400,
+    "cities": 6,
+    "revenue": 1473595000,
+    "tashkent": 646375000,
+    "aov": 3683988,
+    "_check": {
+      "orders": 400,
+      "revenue": 1473595000,
+      "tashkent": 646375000,
+      "cities": [
+        "Ташкент",
+        "Самарканд",
+        "Бухара",
+        "Андижан",
+        "Наманган",
+        "Фергана"
+      ],
+      "categories": [
+        "Электроника",
+        "Одежда",
+        "Дом",
+        "Красота",
+        "Продукты"
+      ]
+    }
+  },
+  "excel-pnl": {
+    "gmv_q1": 1894304000,
+    "revenue": 484492370,
+    "top_cat": "Дом",
+    "ebitda": -53907630,
+    "mom_june": 20.4,
+    "share_el": 26
+  },
+  "excel-loan": {
+    "pmt": 1236111.36,
+    "int1": 420000,
+    "bal6": 12808649.32,
+    "over_ann": 4250004.57,
+    "over_diff": 3990000,
+    "eff": 31.89
+  },
+  "excel-budget": {
+    "plan_rev": 1040960000,
+    "fact_rev": 1026574000,
+    "variance": -14386000,
+    "volume": -14170000,
+    "rate": -216000,
+    "worst": "Электроника"
+  },
+  "sql-local": {
+    "gmv2026": 20702595000,
+    "sam_repeat": 201,
+    "ret_mar": 18.3,
+    "par30": 10.42,
+    "best_month": "2026-11",
+    "top_home": "Магазин №32"
+  },
+  "powerbi-sales": {
+    "ytd": 7275725000,
+    "yoy_nov": 58.7,
+    "margin": 33.4,
+    "share_el": 50.3,
+    "plan_var": -2.2,
+    "r12": 7713238000
+  },
+  "python-loans": {
+    "npl": 5.71,
+    "par30": 9.36,
+    "worst_channel": "web",
+    "worst_vintage": "2026-03",
+    "wrate": 34.08,
+    "median": 15400000
+  },
+  "stats-ab": {
+    "conv_a": 3.92,
+    "conv_b": 4.95,
+    "pvalue": 0.0004,
+    "arpu_b": 10270,
+    "srm": 0.713,
+    "decision": "Раскатывать B на всех"
+  }
+}

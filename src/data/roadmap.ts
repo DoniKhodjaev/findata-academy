@@ -64,6 +64,7 @@ export const WEEKS: Week[] = [
       'Очистить «грязный» датасет продаж (Maven Analytics): пробелы, дубли, форматы дат',
       'Решить задачи Excel-тренажёра уровня «Основы» и «Условия»',
       'Пройти неделю 1 Wharton Introduction to Financial Accounting',
+      'Практикум с файлом: «Очистка выгрузки продаж» (с автопроверкой файла)',
     ],
     deliverable: 'week01_cleaning.xlsx + README на GitHub + первый пост в LinkedIn о старте пути.',
     resources: [
@@ -78,6 +79,7 @@ export const WEEKS: Week[] = [
     ],
     lessons: ['excel-basics', 'excel-conditional', 'fin-statements'],
     quiz: 'excel',
+    labs: ['excel-clean'],
   },
   {
     n: 2,
@@ -96,6 +98,7 @@ export const WEEKS: Week[] = [
       'Задачи Excel-тренажёра уровня «Поиск»',
       'Дашборд продаж маркетплейса на сводных и срезах: выручка по категориям и месяцам, топ-10 продавцов, средний чек',
       'Wharton Accounting — недели 2–3',
+      'Практикум с файлом: «P&L маркетплейса за полугодие»',
     ],
     deliverable: 'week02_dashboard.xlsx + скриншот дашборда в LinkedIn.',
     resources: [
@@ -106,6 +109,7 @@ export const WEEKS: Week[] = [
     ],
     lessons: ['excel-lookup', 'excel-pivot'],
     quiz: 'excel',
+    labs: ['excel-pnl'],
   },
   {
     n: 3,
@@ -153,6 +157,8 @@ export const WEEKS: Week[] = [
       'Задачи Excel-тренажёра уровня «Финансы»',
       'Проект 1: FP&A-модель сервиса рассрочки',
       'Итоговый тест месяца 1',
+      'Практикум с файлом: «График платежей по кредиту»',
+      'Практикум с файлом: «План-факт и факторный анализ»',
     ],
     deliverable: 'Проект 1 в GitHub + пост «Как считать эффективную ставку рассрочки».',
     resources: [
@@ -164,6 +170,7 @@ export const WEEKS: Week[] = [
     lessons: ['fin-tvm', 'fin-fpa'],
     certs: ['coursera-excel'],
     quiz: 'finance',
+    labs: ['excel-loan', 'excel-budget'],
   },
   {
     n: 5,
@@ -281,6 +288,7 @@ export const WEEKS: Week[] = [
       'ClickHouse Playground: 10 запросов',
       'Проект 2: SQL-анализ маркетплейса',
       'Итоговый тест месяца 2',
+      'Практикум: развернуть базу маркетплейса в своём PostgreSQL и ответить на 6 вопросов',
     ],
     deliverable: 'Проект 2 в GitHub + сертификаты HackerRank SQL и Kaggle SQL.',
     resources: [
@@ -294,6 +302,7 @@ export const WEEKS: Week[] = [
     lessons: ['sql-dialects'],
     certs: ['hackerrank-sql-advanced', 'kaggle-sql'],
     quiz: 'sql',
+    labs: ['sql-local'],
   },
   {
     n: 9,
@@ -339,6 +348,7 @@ export const WEEKS: Week[] = [
     practice: [
       'SQLBI — Introducing DAX (бесплатный видеокурс)',
       '30 мер для финансового отчёта (выручка, GMV, маржа, YoY, YTD, план-факт, доля, ранг)',
+      'Практикум с файлами: «Дашборд продаж в Power BI» (сверка мер DAX)',
     ],
     deliverable: 'dax_measures.md — 30 мер с пояснениями.',
     resources: [
@@ -348,6 +358,7 @@ export const WEEKS: Week[] = [
     ],
     lessons: ['pbi-dax'],
     quiz: 'powerbi',
+    labs: ['powerbi-sales'],
   },
   {
     n: 11,
@@ -361,11 +372,13 @@ export const WEEKS: Week[] = [
       'RLS — безопасность на уровне строк',
       'Power BI Service: рабочие области, приложения, обновление, шлюзы',
       'Performance Analyzer; Superset и Looker Studio — обзор',
+      'Презентации: пирамида Минто, SCQA, action titles, графики на слайдах, образец слайдов',
     ],
     practice: [
       'Проект 3: финансовый дашборд маркетплейса',
       'Повторить один дашборд в Looker Studio',
       'Принять участие в месячном Power BI-челлендже (Onyx Data / Maven)',
+      'Практикум: переделать плохую презентацию и пройти автопроверку .pptx',
     ],
     deliverable: 'Проект 3 (pbix + скриншоты + видео) + пост с дашбордом.',
     resources: [
@@ -374,9 +387,10 @@ export const WEEKS: Week[] = [
       r('Looker Studio', 'https://lookerstudio.google.com', 'tool'),
       r('Microsoft Applied Skills', 'https://learn.microsoft.com/en-us/credentials/applied-skills/', 'course'),
     ],
-    lessons: ['pbi-design'],
+    lessons: ['pbi-design', 'present-structure', 'present-slides', 'present-charts', 'present-powerpoint'],
     certs: ['ms-applied-skills'],
     quiz: 'powerbi',
+    labs: ['present-redo'],
   },
   {
     n: 12,
@@ -492,6 +506,7 @@ export const WEEKS: Week[] = [
       'Udacity — A/B Testing by Google',
       'Калькулятор A/B на платформе: 5 сценариев',
       'Проект 6: A/B-тест чекаута',
+      'Практикум с файлом: «Анализ A/B-теста чекаута»',
     ],
     deliverable: 'Проект 6 в GitHub + пост «Почему нельзя останавливать A/B-тест при первой значимости».',
     resources: [
@@ -503,6 +518,7 @@ export const WEEKS: Week[] = [
     ],
     lessons: ['stats-hypothesis', 'stats-ab'],
     quiz: 'stats',
+    labs: ['stats-ab'],
   },
   {
     n: 16,
@@ -522,6 +538,7 @@ export const WEEKS: Week[] = [
       'Проект 5: макро- и валютный дашборд Узбекистана',
       'freeCodeCamp Data Analysis with Python — проекты',
       'Итоговый тест месяца 4',
+      'Практикум с файлом: «Портфель рассрочек в pandas»',
     ],
     deliverable: 'Проекты 4 и 5 в GitHub + сертификат freeCodeCamp.',
     resources: [
@@ -534,6 +551,7 @@ export const WEEKS: Week[] = [
     lessons: ['py-finance'],
     certs: ['fcc-data-analysis', 'kaggle-ml'],
     quiz: 'python',
+    labs: ['python-loans'],
   },
   {
     n: 17,
@@ -551,13 +569,15 @@ export const WEEKS: Week[] = [
       'Дашборд CFO + дашборд риска в Power BI',
       'Кейс-стади: 3 инсайта и 3 рекомендации',
       'Видео-обзор на 3 минуты',
+      'Презентация capstone на 7 слайдов — пройти автопроверку .pptx',
     ],
     deliverable: 'Проект 7 + статья в LinkedIn или Habr.',
     resources: [
       r('Faker', 'https://faker.readthedocs.io', 'doc'),
       r('Storytelling with Data', 'https://www.storytellingwithdata.com', 'book'),
     ],
-    lessons: ['career-portfolio'],
+    lessons: ['career-portfolio', 'present-delivery'],
+    labs: ['present-redo'],
   },
   {
     n: 18,

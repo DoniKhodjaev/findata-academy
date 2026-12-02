@@ -46,6 +46,13 @@ export function mergeStates(local: State, remote: State): State {
     journal: unionById(local.journal, remote.journal).sort((a, b) => b.date.localeCompare(a.date)),
     cards,
     notes,
+    practice: { ...(remote.practice ?? {}), ...Object.fromEntries(Object.entries(local.practice ?? {}).filter(([, v]) => v)) },
+    uploads: Object.fromEntries(
+      [...new Set([...Object.keys(remote.uploads ?? {}), ...Object.keys(local.uploads ?? {})])].map((k) => {
+        const a = local.uploads?.[k], b = remote.uploads?.[k];
+        return [k, !a ? b! : !b ? a : a.passed >= b.passed ? a : b];
+      }),
+    ),
     brand: Object.fromEntries(Object.keys(local.brand).map((k) => [k, Math.max(local.brand[k as keyof State['brand']], remote.brand?.[k as keyof State['brand']] ?? 0)])) as State['brand'],
   };
 }

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { WEEKS, MONTHS, weekKeys } from '../data/roadmap';
 import { CERTS } from '../data/career';
@@ -46,7 +47,10 @@ export default function Dashboard() {
   const streak = journalStreak(s.journal);
   const keys = weekKeys(week);
   const labels = [...week.theory, ...week.practice, week.deliverable];
-  const todo = keys.map((k, i) => ({ k, label: labels[i] })).filter((x) => !s.done[x.k]).slice(0, 6);
+  // Список фиксируется при открытии: отмеченный пункт остаётся на экране с галочкой, а не исчезает
+  const [shown] = useState(() => ({ week: wk, keys: keys.filter((k) => !s.done[k]).slice(0, 6) }));
+  const visible = shown.week === wk ? shown.keys : keys.filter((k) => !s.done[k]).slice(0, 6);
+  const todo = visible.map((k) => ({ k, label: labels[keys.indexOf(k)] }));
   const nextCerts = CERTS.filter((c) => c.priority === 3 && s.certs[c.id]?.status !== 'done').slice(0, 4);
   const month = MONTHS[week.month];
   const daysLeft = Math.max(0, Math.ceil((new Date(s.startDate).getTime() + (s.track === 'intensive' ? 16 : 20) * 7 * 86400000 - Date.now()) / 86400000));
@@ -85,7 +89,7 @@ export default function Dashboard() {
 
       <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat label="Роадмап" value={`${o.roadmapPct}%`} sub={`${o.roadmapDone} из ${o.roadmapTotal} пунктов`} />
-        <Stat label="Задачи" value={o.sql + o.excel + o.py} sub={`SQL ${o.sql}/${o.sqlTotal} · Excel ${o.excel}/${o.excelTotal} · Py ${o.py}/${o.pyTotal}`} />
+        <Stat label="Задачи и практикумы" value={o.sql + o.excel + o.py} sub={`SQL ${o.sql}/${o.sqlTotal} · Excel ${o.excel}/${o.excelTotal} · Py ${o.py}/${o.pyTotal} · 📂 ${o.labs}/${o.labsTotal}`} />
         <Stat label="Часы обучения" value={fmt(o.hours, 1)} sub={`цель 400–500 ч · серия ${streak} дн. 🔥`} />
         <Stat label="Сертификаты" value={o.certs} sub="цель: 6+, PL-300 обязательно" />
       </div>

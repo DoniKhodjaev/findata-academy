@@ -7,6 +7,7 @@ export const MODULES: Module[] = [
   { id: 'sql', title: 'SQL', icon: '🗄️', color: 'sky', desc: 'PostgreSQL, оконные функции, паттерны, Oracle, ClickHouse' },
   { id: 'powerbi', title: 'Power BI', icon: '📊', color: 'yellow', desc: 'Power Query, моделирование, DAX, дизайн, PL-300' },
   { id: 'python', title: 'Python', icon: '🐍', color: 'indigo', desc: 'Основы, pandas, визуализация, финансы, скоринг' },
+  { id: 'present', title: 'Презентации в PowerPoint', icon: '🎤', color: 'orange', desc: 'Структура, action titles, графики на слайдах, техника PowerPoint, защита' },
   { id: 'career', title: 'Карьера и бренд', icon: '🚀', color: 'rose', desc: 'Роль, портфолио, резюме, бренд, собеседования' },
 ];
 

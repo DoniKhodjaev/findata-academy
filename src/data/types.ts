@@ -20,6 +20,7 @@ export interface Week {
   lessons: string[]; // id уроков
   certs?: string[]; // id сертификатов
   quiz?: string; // id теста
+  labs?: string[]; // id практикумов
 }
 
 export interface Lesson {

@@ -55,6 +55,7 @@ export function useSync(): SyncInfo {
 }
 
 let userId: string | null = null;
+let changeCounter = 0; // растёт при каждой локальной правке
 let running: Promise<void> | null = null;
 let rerun = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -76,6 +77,7 @@ async function doSync() {
     const remote = row.state as State;
     const localHasOwnChanges = meta.remoteVersion === null ? !isFresh(local) : meta.dirty;
     if (!localHasOwnChanges) {
+      if (meta.dirty) return void (rerun = true); // пользователь успел что-то отметить, пока шёл запрос
       applyRemoteState(remote);
       meta = { ...meta, remoteVersion: row.updated_at, dirty: false };
       saveMeta();
@@ -87,14 +89,17 @@ async function doSync() {
   }
 
   if (!row || meta.dirty) {
+    const counterAtSend = changeCounter;
     const { data, error: upErr } = await supabase
       .from('findata_progress')
       .upsert({ user_id: userId, state: getState() })
       .select('updated_at')
       .single();
     if (upErr) throw upErr;
-    meta = { ...meta, remoteVersion: data.updated_at, dirty: false };
+    // Если пока шла отправка были новые правки — они уйдут следующим запуском
+    meta = { ...meta, remoteVersion: data.updated_at, dirty: changeCounter !== counterAtSend };
     saveMeta();
+    if (meta.dirty) rerun = true;
   }
   setInfo({ status: 'saved', lastSync: Date.now() });
 }
@@ -151,6 +156,7 @@ export function initSync() {
   });
 
   onLocalChange(() => {
+    changeCounter++;
     meta.dirty = true;
     saveMeta();
     if (!userId) return;

@@ -3,6 +3,8 @@ import { WEEKS, MONTHS } from '../data/roadmap';
 import { lessonById } from '../data/modules';
 import { CERTS } from '../data/career';
 import { QUIZZES } from '../data/quizzes';
+import { LABS } from '../data/practice';
+import { labStatus } from './Practice';
 import { useStore, toggleDone, setState, currentWeek } from '../lib/store';
 import { weekProgress } from '../lib/progress';
 import { Card, Page, Progress, Check, ResourceList, Badge } from '../components/ui';
@@ -122,6 +124,27 @@ export function WeekPage() {
                   <span>✅</span> Тест: {quiz.title}
                 </Link>
               )}
+            </Card>
+          )}
+          {w.labs && w.labs.length > 0 && (
+            <Card className="border-emerald-200 bg-emerald-50/60">
+              <h3 className="mb-2 text-lg font-extrabold">📂 Практикумы с проверкой</h3>
+              <ul className="space-y-1.5">
+                {w.labs.map((id) => {
+                  const lab = LABS.find((l) => l.id === id);
+                  if (!lab) return null;
+                  const st = labStatus(s, lab);
+                  return (
+                    <li key={id}>
+                      <Link to={`/practice/${id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[15px] font-semibold hover:bg-white">
+                        <span>{st.done ? '✅' : '📂'}</span>
+                        {lab.title}
+                        <span className="ml-auto text-xs tabular-nums text-slate-500">{st.got}/{st.total}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             </Card>
           )}
           <Card>
