@@ -88,15 +88,46 @@ function load(): State {
 
 let state: State = load();
 const listeners = new Set<() => void>();
+const localListeners = new Set<() => void>();
 
 export function getState() {
   return state;
 }
 
-export function setState(fn: (s: State) => State) {
+/** opts.remote = true — изменение пришло из облака, повторно отправлять его не нужно. */
+export function setState(fn: (s: State) => State, opts: { remote?: boolean } = {}) {
   state = fn(state);
   localStorage.setItem(KEY, JSON.stringify(state));
   listeners.forEach((l) => l());
+  if (!opts.remote) localListeners.forEach((l) => l());
+}
+
+/** Подписка только на локальные изменения пользователя (для синхронизации). */
+export function onLocalChange(l: () => void) {
+  localListeners.add(l);
+  return () => localListeners.delete(l);
+}
+
+export function applyRemoteState(next: State) {
+  setState(() => ({ ...initial(), ...next }), { remote: true });
+}
+
+/** Пустое ли состояние (новое устройство, ничего не отмечено). */
+export function isFresh(s: State) {
+  return (
+    !Object.values(s.done).some(Boolean) &&
+    !Object.keys(s.sql).length &&
+    !Object.keys(s.excel).length &&
+    !Object.keys(s.py).length &&
+    !Object.keys(s.quiz).length &&
+    !Object.keys(s.certs).length &&
+    !Object.keys(s.projects).length &&
+    !s.jobs.length &&
+    !s.journal.length &&
+    !Object.keys(s.cards).length &&
+    !Object.values(s.notes).some(Boolean) &&
+    !Object.values(s.brand).some(Boolean)
+  );
 }
 
 export function replaceState(next: State) {

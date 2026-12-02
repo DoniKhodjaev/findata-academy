@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
+import { SyncBadge } from './SyncCard';
 
 const NAV: { group: string; items: { to: string; label: string; icon: string }[] }[] = [
   {
@@ -73,7 +74,8 @@ export function Layout({ children }: { children: ReactNode }) {
           ))}
         </div>
       ))}
-      <div className="mt-auto">
+      <div className="mt-auto space-y-2">
+        <NavLink to="/settings" className="block px-2"><SyncBadge /></NavLink>
         <NavLink to="/settings" className={({ isActive }) => `flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[14px] font-semibold ${isActive ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-white'}`}>
           <span className="w-5 text-center">⚙️</span>Настройки и бэкап
         </NavLink>

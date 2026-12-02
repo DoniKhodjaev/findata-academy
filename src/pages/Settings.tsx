@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useStore, setState, getState, replaceState, resetState, type State } from '../lib/store';
 import { Button, Card, Page } from '../components/ui';
+import { SyncCard } from '../components/SyncCard';
 
 export default function Settings() {
   const s = useStore((x) => x);
@@ -26,8 +27,9 @@ export default function Settings() {
   };
 
   return (
-    <Page title="Настройки и бэкап" subtitle="Прогресс хранится только в этом браузере. Регулярно делай экспорт, чтобы не потерять его и перенести на другое устройство.">
+    <Page title="Настройки и бэкап" subtitle="Войди по email, чтобы прогресс автоматически синхронизировался между всеми устройствами. Экспорт JSON — дополнительный бэкап.">
       <div className="grid gap-5 md:grid-cols-2">
+        <SyncCard />
         <Card>
           <h3 className="mb-3 text-lg font-extrabold">Программа</h3>
           <label className="block text-sm font-semibold">Дата старта</label>
