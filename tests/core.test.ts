@@ -50,3 +50,25 @@ test('ссылки публичной страницы: только безоп�
   assert.equal(mailtoUrl('a@b.uz'), 'mailto:a@b.uz');
   assert.equal(mailtoUrl('x" onclick="1'), undefined);
 });
+
+import { levelOf, LEVELS } from '../src/lib/levels.ts';
+
+test('уровни: границы и прогресс внутри уровня', () => {
+  assert.equal(levelOf(0).n, 1);
+  assert.equal(levelOf(LEVELS[1].xp).n, 2);
+  assert.equal(levelOf(LEVELS[1].xp - 1).n, 1);
+  assert.equal(levelOf(1_000_000).n, LEVELS.length);
+  assert.equal(levelOf(1_000_000).pct, 100);
+  const mid = Math.round((LEVELS[1].xp + LEVELS[2].xp) / 2);
+  assert.ok(levelOf(mid).pct > 40 && levelOf(mid).pct < 60);
+});
+
+import { plural } from '../src/lib/plural.ts';
+
+test('русские склонения', () => {
+  assert.equal(plural(1, ['урок', 'урока', 'уроков']), '1 урок');
+  assert.equal(plural(3, ['урок', 'урока', 'уроков']), '3 урока');
+  assert.equal(plural(11, ['урок', 'урока', 'уроков']), '11 уроков');
+  assert.equal(plural(21, ['урок', 'урока', 'уроков']), '21 урок');
+  assert.equal(plural(25, ['урок', 'урока', 'уроков']), '25 уроков');
+});

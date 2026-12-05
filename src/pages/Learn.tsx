@@ -1,6 +1,10 @@
 import { Link, useParams } from 'react-router-dom';
 import { LESSONS, MODULES, lessonById, moduleById } from '../data/modules';
-import { useStore, toggleDone } from '../lib/store';
+import { useState } from 'react';
+import { useStore, toggleDone, setState } from '../lib/store';
+import { LESSON_CHECKS } from '../data/lessonChecks';
+import { celebrate } from '../lib/confetti';
+import { MascotSay } from '../components/Mascot';
 import { Card, Page, Progress, Md, Button } from '../components/ui';
 import { Mascot } from '../components/Mascot';
 
@@ -62,6 +66,8 @@ export function LessonPage() {
       <Card className="mt-6 md:p-8">
         <Md>{l.body}</Md>
       </Card>
+      <SelfCheck key={id} id={id} />
+      <LessonNotes id={id} />
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <Button variant={done ? 'ghost' : 'primary'} onClick={() => toggleDone(`lesson:${id}`)}>
           {done ? '✓ Урок пройден (отменить)' : 'Отметить урок пройденным'}
@@ -72,5 +78,70 @@ export function LessonPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** «Проверь себя»: 2 вопроса по уроку. Оба верно — урок засчитывается автоматически. */
+function SelfCheck({ id }: { id: string }) {
+  const qs = LESSON_CHECKS[id] ?? [];
+  const done = useStore((st) => !!st.done[`lesson:${id}`]);
+  const [picked, setPicked] = useState<(number | null)[]>(qs.map(() => null));
+  if (!qs.length) return null;
+  const answered = picked.every((x) => x !== null);
+  const allRight = answered && picked.every((x, k) => x === qs[k].answer);
+  const pick = (k: number, o: number) => {
+    if (picked[k] !== null) return;
+    const next = picked.map((x, j) => (j === k ? o : x));
+    setPicked(next);
+    if (next.every((x, j) => x === qs[j].answer) && !done) {
+      toggleDone(`lesson:${id}`);
+      celebrate(50);
+    }
+  };
+  return (
+    <Card className="mt-6">
+      <h2 className="text-lg font-extrabold">🧩 Проверь себя</h2>
+      <div className="mt-3 space-y-5">
+        {qs.map((q, k) => (
+          <div key={k}>
+            <div className="font-semibold">{k + 1}. {q.q}</div>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {q.options.map((o, j) => {
+                const st = picked[k] === null ? '' : j === q.answer ? 'border-emerald-500 bg-emerald-50' : j === picked[k] ? 'animate-wiggle border-rose-400 bg-rose-50' : 'opacity-50';
+                return (
+                  <button key={j} disabled={picked[k] !== null} onClick={() => pick(k, j)} className={`rounded-xl border border-line px-3 py-2 text-left text-[14.5px] transition hover:border-slate-400 ${st}`}>{o}</button>
+                );
+              })}
+            </div>
+            {picked[k] !== null && <p className="animate-pop mt-2 text-sm text-slate-600">{picked[k] === q.answer ? '✅' : '❌'} {q.why}</p>}
+          </div>
+        ))}
+      </div>
+      {answered && (
+        <div className="mt-4">
+          <MascotSay pose={allRight ? 'celebrate' : 'think'} size={64}>
+            {allRight ? <><b>Отлично!</b> Урок засчитан.</> : <>Есть ошибка — перечитай раздел и попробуй ещё раз. <button onClick={() => setPicked(qs.map(() => null))} className="font-semibold text-emerald-700 underline">Заново</button></>}
+          </MascotSay>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+/** Личные заметки к уроку (синхронизируются вместе с прогрессом). */
+function LessonNotes({ id }: { id: string }) {
+  const key = `lesson-note:${id}`;
+  const note = useStore((st) => st.notes[key] ?? '');
+  return (
+    <Card className="mt-6">
+      <h2 className="mb-2 text-lg font-extrabold">📝 Мои заметки</h2>
+      <textarea
+        value={note}
+        onChange={(e) => setState((st) => ({ ...st, notes: { ...st.notes, [key]: e.target.value } }))}
+        rows={4}
+        placeholder="Главное из урока своими словами, вопросы, формулы для карточек…"
+        className="w-full rounded-xl border border-line p-3 text-[15px] outline-none focus:border-mint"
+      />
+    </Card>
   );
 }

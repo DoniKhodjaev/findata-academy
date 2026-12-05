@@ -24,6 +24,8 @@ const ProjectPage = lazy(() => import('./pages/Projects').then((m) => ({ default
 const CoursesList = lazy(() => import('./pages/Courses').then((m) => ({ default: m.CoursesList })));
 const CoursePage = lazy(() => import('./pages/Courses').then((m) => ({ default: m.CoursePage })));
 const Certificate = lazy(() => import('./pages/Courses').then((m) => ({ default: m.Certificate })));
+const AchievementsPage = lazy(() => import('./components/Gamification'));
+const Resume = lazy(() => import('./pages/Resume'));
 const Interview = lazy(() => import('./pages/Interview'));
 const PublicProfile = lazy(() => import('./pages/PublicProfile'));
 
@@ -61,6 +63,8 @@ function Shell() {
             <Route path="/practice/:id" element={<LabPage />} />
             <Route path="/present" element={<Present />} />
             <Route path="/courses" element={<CoursesList />} />
+            <Route path="/achievements" element={<AchievementsPage />} />
+            <Route path="/resume" element={<Resume />} />
             <Route path="/courses/:id" element={<CoursePage />} />
             <Route path="/courses/:id/certificate" element={<Certificate />} />
             <Route path="/projects" element={<ProjectsList />} />

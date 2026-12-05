@@ -78,6 +78,7 @@ export interface State {
   profile: PublicProfileSettings;
   interviews: { id: string; date: string; mode: string; score: number; total: number; minutes: number }[];
   projectSteps: Record<string, boolean>; // 'projectId:stepId' -> выполнено
+  onboarded: boolean;
   brand: { posts: number; connections: number; followers: number; commits: number; inbound: number };
 }
 
@@ -110,6 +111,7 @@ function initial(): State {
     profile: emptyProfile(),
     interviews: [],
     projectSteps: {},
+    onboarded: false,
     brand: { posts: 0, connections: 0, followers: 0, commits: 0, inbound: 0 },
   };
 }

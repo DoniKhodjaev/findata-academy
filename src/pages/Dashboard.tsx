@@ -9,6 +9,7 @@ import { overall, skills, weekProgress } from '../lib/progress';
 import { Card, Page, Progress, Stat, Check, Badge, fmt } from '../components/ui';
 import { MascotSay } from '../components/Mascot';
 import { todayPlan } from '../lib/today';
+import { pace } from '../lib/pace';
 
 function Radar({ data }: { data: { k: string; v: number }[] }) {
   const size = 260;
@@ -122,6 +123,8 @@ export default function Dashboard() {
         <Stat label="Сертификаты" value={o.certs} sub="цель: 6+, PL-300 обязательно" />
       </div>
 
+      <PaceCard />
+
       <div className="mt-5 grid gap-5 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <div className="mb-2 flex items-center justify-between">
@@ -175,5 +178,50 @@ export default function Dashboard() {
         </div>
       </Card>
     </Page>
+  );
+}
+
+function PaceCard() {
+  const s = useStore((x) => x);
+  const p = pace(s);
+  const max = Math.max(p.target, ...p.weeks.map((w) => w.hours), 1);
+  const ahead = p.deltaDays !== null && p.deltaDays >= 0;
+  return (
+    <Card className="mt-5">
+      <div className="grid gap-5 md:grid-cols-[1fr_1.3fr]">
+        <div>
+          <h3 className="text-lg font-extrabold">📈 Темп и прогноз</h3>
+          <div className="mt-3 space-y-2 text-[15px]">
+            <div className="flex items-center gap-3"><span className="w-28 text-sm text-slate-500">Пройдено</span><Progress value={p.pct} /><span className="w-10 text-right text-sm font-bold tabular-nums">{p.pct}%</span></div>
+            <div className="flex items-center gap-3"><span className="w-28 text-sm text-slate-500">По графику</span><Progress value={p.expectedPct} color="bg-slate-400" /><span className="w-10 text-right text-sm font-bold tabular-nums">{p.expectedPct}%</span></div>
+          </div>
+          <p className="mt-3 text-sm">
+            {p.forecast === null ? (
+              <>Отметь первые пункты роадмапа — и я посчитаю прогноз даты финиша.</>
+            ) : (
+              <>
+                Прогноз финиша: <b>{p.forecast.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}</b>{' '}
+                <span className={ahead ? 'font-semibold text-emerald-700' : 'font-semibold text-amber-700'}>
+                  ({ahead ? `раньше плана на ${p.deltaDays} дн.` : `позже плана на ${-p.deltaDays!} дн.`})
+                </span>
+              </>
+            )}
+          </p>
+        </div>
+        <div>
+          <div className="mb-1 flex items-center justify-between text-sm"><span className="font-bold text-slate-600">Часы по неделям</span><span className="text-xs text-slate-500">цель {p.target} ч</span></div>
+          <div className="relative flex h-28 items-stretch gap-1.5">
+            <div className="absolute inset-x-0 border-t border-dashed border-amber-400" style={{ bottom: `${(p.target / max) * 100}%` }} />
+            {p.weeks.map((w, i) => (
+              <div key={i} className="flex flex-1 flex-col items-center justify-end" title={`Неделя с ${w.label}: ${w.hours} ч`}>
+                <span className="mb-0.5 text-[10px] tabular-nums text-slate-500">{w.hours || ''}</span>
+                <div className={`w-full rounded-t transition-all duration-700 ${w.hours >= p.target ? 'bg-mint' : 'bg-slate-300'}`} style={{ height: `${Math.max(2, (w.hours / max) * 100)}%` }} />
+              </div>
+            ))}
+          </div>
+          <div className="mt-1 flex gap-1.5">{p.weeks.map((w, i) => <span key={i} className="flex-1 text-center text-[10px] text-slate-400">{w.label}</span>)}</div>
+        </div>
+      </div>
+    </Card>
   );
 }

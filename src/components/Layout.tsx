@@ -2,6 +2,9 @@ import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { SyncBadge } from './SyncCard';
+import { AchievementWatcher, LevelBadge } from './Gamification';
+import { CommandPalette, openSearch } from './CommandPalette';
+import { Onboarding } from './Onboarding';
 
 const NAV: { group: string; items: { to: string; label: string; icon: string }[] }[] = [
   {
@@ -31,6 +34,7 @@ const NAV: { group: string; items: { to: string; label: string; icon: string }[]
     items: [
       { to: '/certs', label: 'Сертификаты', icon: '🏅' },
       { to: '/portfolio', label: 'Портфолио', icon: '💼' },
+      { to: '/resume', label: 'Резюме', icon: '📄' },
       { to: '/brand', label: 'Личный бренд', icon: '📣' },
       { to: '/interview', label: 'Тренажёр собеседования', icon: '⏱️' },
       { to: '/jobs', label: 'Поиск работы', icon: '🎯' },
@@ -56,6 +60,10 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="text-[11px] font-medium text-slate-400">Finance Data Analyst · 20 недель</div>
         </div>
       </NavLink>
+      <button onClick={openSearch} className="mx-1 flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-left text-[13px] text-slate-400 hover:bg-white/10 hover:text-white">
+        🔎 <span className="flex-1">Поиск…</span><kbd className="rounded border border-white/20 px-1 text-[10px]">Ctrl K</kbd>
+      </button>
+      <div className="mx-1"><LevelBadge /></div>
       {NAV.map((g) => (
         <div key={g.group}>
           <div className="mb-1 px-2 text-[11px] font-bold uppercase tracking-widest text-slate-500">{g.group}</div>
@@ -101,9 +109,26 @@ export function Layout({ children }: { children: ReactNode }) {
           <button onClick={() => setOpen(true)} className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-bold" aria-label="Меню">
             ☰
           </button>
-          <span className="font-extrabold">FinData Academy</span>
+          <span className="flex-1 font-extrabold">FinData Academy</span>
+          <button onClick={openSearch} className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm" aria-label="Поиск">🔎</button>
         </header>
-        <main key={loc.pathname} className="page-enter flex-1">{children}</main>
+        <main key={loc.pathname} className="page-enter flex-1 pb-20 lg:pb-0">{children}</main>
+        <nav className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Нижнее меню">
+          {[
+            { to: '/', icon: '🏠', label: 'Сегодня' },
+            { to: '/courses', icon: '🎓', label: 'Курсы' },
+            { to: '/practice', icon: '📂', label: 'Практика' },
+            { to: '/reference', icon: '🧠', label: 'Карточки' },
+          ].map((i) => (
+            <NavLink key={i.to} to={i.to} end={i.to === '/'} className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${isActive ? 'text-emerald-700' : 'text-slate-500'}`}>
+              <span className="text-lg leading-none">{i.icon}</span>{i.label}
+            </NavLink>
+          ))}
+          <button onClick={() => setOpen(true)} className="flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold text-slate-500"><span className="text-lg leading-none">☰</span>Ещё</button>
+        </nav>
+        <AchievementWatcher />
+        <CommandPalette />
+        <Onboarding />
       </div>
     </div>
   );

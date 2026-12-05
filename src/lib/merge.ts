@@ -46,6 +46,7 @@ export function mergeStates(local: State, remote: State): State {
     journal: unionById(local.journal, remote.journal).sort((a, b) => b.date.localeCompare(a.date)),
     cards,
     notes,
+    onboarded: !!(local.onboarded || remote.onboarded),
     profile: local.profile?.name || local.profile?.enabled ? local.profile : remote.profile ?? local.profile,
     interviews: unionById(local.interviews ?? [], remote.interviews ?? []),
     projectSteps: { ...(remote.projectSteps ?? {}), ...Object.fromEntries(Object.entries(local.projectSteps ?? {}).filter(([, v]) => v)) },

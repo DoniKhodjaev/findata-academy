@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CERTS, TIER_LABEL, PROJECTS, POST_IDEAS, TEMPLATES, INTERVIEW, JOB_STAGES, type Cert } from '../data/career';
 import { useStore, setState, uid, today, type CertStatus, type JobStage, type State } from '../lib/store';
 import { Badge, Button, Card, Page, Progress, Check, Stat, Tabs, pct } from '../components/ui';
+import { WeeklyPost } from '../components/WeeklyPost';
 
 const STATUS: { id: CertStatus; label: string; tone: 'slate' | 'amber' | 'green' | 'rose' }[] = [
   { id: 'todo', label: 'Впереди', tone: 'slate' },
@@ -128,6 +129,7 @@ export function Brand() {
           </Card>
         ))}
       </div>
+      <WeeklyPost />
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Card>
           <h3 className="mb-2 text-lg font-extrabold">Чек-лист профилей</h3>
