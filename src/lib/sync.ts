@@ -144,11 +144,20 @@ export function initSync() {
   started = true;
 
   // Ошибка из ссылки в письме (например, ссылка устарела)
-  const params = new URLSearchParams(window.location.search);
-  const urlError = params.get('error_description');
-  if (urlError) setInfo({ status: 'error', error: urlError });
+  // Supabase возвращает ошибку ссылки в ?query или в #hash (а #hash у нас занят роутером)
+  const fromHash = window.location.hash.includes('error_description=') ? new URLSearchParams(window.location.hash.replace(/^#\/?/, '')) : null;
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlError = urlParams.get('error_description') ?? fromHash?.get('error_description');
+  const urlCode = urlParams.get('error_code') ?? fromHash?.get('error_code');
+  if (urlError) {
+    setInfo({ status: 'error', error: explainAuthError(urlCode, urlError) });
+    window.history.replaceState(null, '', window.location.pathname + '#/settings');
+  }
 
-  supabase.auth.getSession().then(({ data }) => onSession(data.session));
+  supabase.auth.getSession().then(({ data, error }) => {
+    if (error) setInfo({ status: 'error', error: explainAuthError(error.code ?? error.name, error.message) });
+    onSession(data.session);
+  });
   supabase.auth.onAuthStateChange((_event, session) => {
     onSession(session);
     // Убираем ?code=… из адреса после входа
@@ -172,9 +181,25 @@ export function initSync() {
   setInterval(refresh, 30000);
 }
 
+/** Понятное объяснение типичных ошибок входа. */
+export function explainAuthError(code: string | null | undefined, message: string): string {
+  const c = (code ?? '') + ' ' + message;
+  if (/otp_expired|expired|invalid/i.test(c)) return 'Ссылка или код устарели либо уже использованы. Запросите новое письмо и введите код из него.';
+  if (/code verifier|PKCE|verifier/i.test(c)) return 'Ссылка открылась в другом браузере (например, во встроенном браузере почты). Введите 6-значный код из письма — он работает на любом устройстве.';
+  if (/rate limit|too many|over_email_send_rate/i.test(c)) return 'Слишком много писем за короткое время. Подождите около часа и попробуйте снова.';
+  return message;
+}
+
 export async function signIn(email: string) {
   const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectUrl() } });
-  if (error) throw error;
+  if (error) throw new Error(explainAuthError(error.code, error.message));
+}
+
+/** Вход по коду из письма: не зависит от браузера и устройства. */
+export async function verifyCode(email: string, code: string) {
+  const { error } = await supabase.auth.verifyOtp({ email, token: code.replace(/\s/g, ''), type: 'email' });
+  if (error) throw new Error(explainAuthError(error.code, error.message));
+  setInfo({ error: null });
 }
 
 export async function signOut() {
