@@ -7,5 +7,5 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
   optimizeDeps: { exclude: ['@electric-sql/pglite', 'pyodide'] },
-  build: { chunkSizeWarningLimit: 2000 },
+  build: { chunkSizeWarningLimit: 2000, target: ['es2022', 'chrome100', 'safari15', 'firefox100'] },
 });

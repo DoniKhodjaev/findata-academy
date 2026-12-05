@@ -1,7 +1,7 @@
 // Сервис-воркер FinData Academy: работа без интернета.
 // Страница и ассеты: сначала сеть, при ошибке — кеш (свежая версия, но офлайн тоже работает).
 // Тяжёлые неизменяемые файлы (хешированные ассеты, wasm, маскот, практикумы) — сначала кеш.
-const CACHE = 'findata-v1';
+const CACHE = 'findata-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './mascot/hello.webp'];
 
 self.addEventListener('install', (e) => {
@@ -34,8 +34,10 @@ self.addEventListener('fetch', (e) => {
     );
     return;
   }
+  // Страница (index.html) — всегда свежая с сервера, иначе она может ссылаться на удалённые файлы старой версии
+  const fresh = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/') ? new Request(req, { cache: 'no-store' }) : req;
   e.respondWith(
-    fetch(req)
+    fetch(fresh)
       .then((res) => {
         if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
         return res;

@@ -15,7 +15,34 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot" style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif;background:#f6f4ee;color:#0f1b2d">
+        <div style="text-align:center;padding:24px">
+          <img src="./icons/icon-192.png" alt="" width="72" height="72" style="border-radius:16px" />
+          <div style="margin-top:12px;font-weight:800">FinData Academy</div>
+          <div id="boot-msg" style="margin-top:6px;color:#64748b;font-size:14px">Загрузка…</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Если через 10 секунд приложение не запустилось — предлагаем обновить и очистить кэш
+      setTimeout(function () {
+        if (window.__fdaMounted) return;
+        var m = document.getElementById('boot-msg');
+        if (!m) return;
+        m.innerHTML = 'Не удалось загрузить приложение. <a href="#" id="boot-fix" style="color:#047857;font-weight:700">Очистить кэш и обновить</a>';
+        document.getElementById('boot-fix').onclick = function (ev) {
+          ev.preventDefault();
+          var done = function () { location.reload(); };
+          try {
+            Promise.all([
+              navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }) : null,
+              window.caches ? caches.keys().then(function (k) { return Promise.all(k.map(function (x) { return caches.delete(x); })); }) : null,
+            ]).then(done, done);
+          } catch (e) { done(); }
+        };
+      }, 10000);
+    </script>
     <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>
