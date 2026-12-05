@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { safeSet } from './safeStorage';
 
 /** Весь прогресс хранится в localStorage браузера. Экспорт/импорт — на странице «Настройки». */
 
@@ -137,7 +138,7 @@ export function getState() {
 /** opts.remote = true — изменение пришло из облака, повторно отправлять его не нужно. */
 export function setState(fn: (s: State) => State, opts: { remote?: boolean } = {}) {
   state = fn(state);
-  localStorage.setItem(KEY, JSON.stringify(state));
+  safeSet(KEY, JSON.stringify(state)); // при переполнении данные остаются в памяти и уходят в облако
   listeners.forEach((l) => l());
   if (!opts.remote) localListeners.forEach((l) => l());
 }

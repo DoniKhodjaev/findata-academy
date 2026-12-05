@@ -24,9 +24,15 @@ export function celebrate(count = 90) {
 }
 
 /** Конфетти один раз на событие (например, «курс пройден»). */
+const shown = new Set<string>();
 export function celebrateOnce(key: string) {
   const k = `fda-celebrated:${key}`;
-  if (localStorage.getItem(k)) return;
-  localStorage.setItem(k, '1');
+  try {
+    if (shown.has(k) || localStorage.getItem(k)) return;
+    shown.add(k);
+    localStorage.setItem(k, '1');
+  } catch {
+    /* хранилище переполнено — помним в памяти */
+  }
   celebrate();
 }

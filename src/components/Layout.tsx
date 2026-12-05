@@ -5,6 +5,7 @@ import { SyncBadge } from './SyncCard';
 import { AchievementWatcher, LevelBadge } from './Gamification';
 import { CommandPalette, openSearch } from './CommandPalette';
 import { Onboarding } from './Onboarding';
+import { useStorageFull } from '../lib/safeStorage';
 
 const NAV: { group: string; items: { to: string; label: string; icon: string }[] }[] = [
   {
@@ -112,6 +113,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <span className="flex-1 font-extrabold">FinData Academy</span>
           <button onClick={openSearch} className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm" aria-label="Поиск">🔎</button>
         </header>
+        <StorageWarning />
         <main key={loc.pathname} className="page-enter flex-1 pb-20 lg:pb-0">{children}</main>
         <nav className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Нижнее меню">
           {[
@@ -130,6 +132,17 @@ export function Layout({ children }: { children: ReactNode }) {
         <CommandPalette />
         <Onboarding />
       </div>
+    </div>
+  );
+}
+
+function StorageWarning() {
+  const full = useStorageFull();
+  if (!full) return null;
+  return (
+    <div className="no-print border-b border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+      ⚠️ Память браузера для этого сайта переполнена — изменения не сохраняются на этом устройстве (если ты вошёл, они сохраняются в облаке).{' '}
+      <NavLink to="/settings" className="font-bold underline">Что занимает место →</NavLink>
     </div>
   );
 }

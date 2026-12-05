@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSync, signIn, signOut, syncNow, verifyCode } from '../lib/sync';
 import { Button, Card } from './ui';
+import { safeSet } from '../lib/safeStorage';
 
 export const STATUS_TEXT: Record<string, string> = {
   off: 'Синхронизация выключена',
@@ -25,7 +26,7 @@ export function SyncCard() {
     setBusy(true);
     try {
       await signIn(email.trim());
-      localStorage.setItem(PENDING, email.trim());
+      safeSet(PENDING, email.trim());
       setSent(true);
     } catch (e) {
       setErr((e as Error).message);

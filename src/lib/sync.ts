@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase, redirectUrl } from './supabase';
+import { safeSet } from './safeStorage';
 import { getState, applyRemoteState, onLocalChange, isFresh, type State } from './store';
 import { mergeStates } from './merge';
 import { publishProfile } from './profile';
@@ -45,7 +46,7 @@ function loadMeta(): Meta {
   }
 }
 let meta = loadMeta();
-const saveMeta = () => localStorage.setItem(META_KEY, JSON.stringify(meta));
+const saveMeta = () => safeSet(META_KEY, JSON.stringify(meta));
 
 let info: SyncInfo = { status: 'off', email: null, lastSync: null, error: null };
 const listeners = new Set<() => void>();

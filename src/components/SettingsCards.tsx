@@ -6,6 +6,7 @@ import { useSync } from '../lib/sync';
 import { reminderIcs } from '../lib/today';
 import { useInstall } from '../lib/pwa';
 import { Button, Card } from './ui';
+import { storageUsage, useStorageFull } from '../lib/safeStorage';
 import { Mascot } from './Mascot';
 
 function Field({ label, k, placeholder, area }: { label: string; k: keyof PublicProfileSettings; placeholder?: string; area?: boolean }) {
@@ -203,6 +204,50 @@ export function TelegramCard() {
         </div>
       )}
       {msg && <p className="mt-2 text-sm font-semibold">{msg}</p>}
+    </Card>
+  );
+}
+
+export function StorageCard() {
+  const full = useStorageFull();
+  const [tick, setTick] = useState(0);
+  const { items, total } = storageUsage();
+  void tick;
+  const kb = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} МБ` : `${(b / 1024).toFixed(b < 10240 ? 1 : 0)} КБ`);
+  const oursBytes = items.filter((x) => x.ours).reduce((a, x) => a + x.bytes, 0);
+  const others = items.filter((x) => !x.ours);
+  const remove = (key: string) => {
+    if (!confirm(`Удалить запись «${key}» из памяти браузера? Если она принадлежит другому сайту на этом домене, его сохранённые данные пропадут.`)) return;
+    try { localStorage.removeItem(key); } catch { /* нет доступа */ }
+    setTick((t) => t + 1);
+  };
+  return (
+    <Card className="md:col-span-2">
+      <h3 className="text-lg font-extrabold">💾 Память браузера</h3>
+      <p className="mt-1 text-sm text-slate-600">
+        Браузер даёт сайту ограниченную память (обычно 5–10 МБ). Эта память общая для всех сайтов на одном домене — например, всех проектов на <code>{location.host}</code>. Если её заполнит другой проект, платформе станет некуда сохранять прогресс.
+      </p>
+      {full && <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">Сейчас память переполнена — освободи место ниже или войди в аккаунт, чтобы прогресс хранился в облаке.</p>}
+      <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
+        <div className="rounded-xl bg-slate-50 p-3"><div className="text-xs font-bold text-slate-500">ЗАНЯТО ВСЕГО</div><div className="text-lg font-extrabold tabular-nums">{kb(total)}</div></div>
+        <div className="rounded-xl bg-emerald-50 p-3"><div className="text-xs font-bold text-slate-500">ИЗ НИХ FINDATA</div><div className="text-lg font-extrabold tabular-nums">{kb(oursBytes)}</div></div>
+      </div>
+      <div className="mt-3 max-h-64 overflow-auto rounded-xl border border-line scrollbar-thin">
+        <table className="w-full text-sm">
+          <thead className="sticky top-0 bg-[#efebe1]"><tr className="text-left"><th className="px-3 py-1.5">Запись</th><th>Чья</th><th className="text-right">Размер</th><th /></tr></thead>
+          <tbody>
+            {items.map((x) => (
+              <tr key={x.key} className="border-t border-line">
+                <td className="max-w-[260px] truncate px-3 py-1.5 font-mono text-xs" title={x.key}>{x.key}</td>
+                <td className="text-xs">{x.ours ? 'FinData' : <span className="font-semibold text-amber-700">другой сайт или расширение</span>}</td>
+                <td className="text-right font-mono text-xs tabular-nums">{kb(x.bytes)}</td>
+                <td className="px-2 text-right">{!x.ours && <button onClick={() => remove(x.key)} className="text-xs font-semibold text-rose-600 hover:underline">удалить</button>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {others.length > 0 && <p className="mt-2 text-xs text-slate-500">Записи других сайтов удаляй, только если уверен, что они не нужны. Свой прогресс FinData перед этим лучше сохранить экспортом JSON.</p>}
     </Card>
   );
 }

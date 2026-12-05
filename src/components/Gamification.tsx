@@ -5,6 +5,7 @@ import { ACHIEVEMENTS, levelOf, unlocked, xpOf, LEVELS, XP_RULES, type Achieveme
 import { celebrate } from '../lib/confetti';
 import { Mascot } from './Mascot';
 import { Card, Page, Progress } from './ui';
+import { safeSet } from '../lib/safeStorage';
 
 const SEEN_KEY = 'fda-ach-seen';
 
@@ -17,17 +18,18 @@ export function AchievementWatcher() {
   const prevLevel = useRef<number | null>(null);
 
   useEffect(() => {
-    const raw = localStorage.getItem(SEEN_KEY);
+    let raw: string | null = null;
+    try { raw = localStorage.getItem(SEEN_KEY); } catch { /* нет доступа */ }
     if (raw === null) {
       // Первый запуск: всё уже открытое считаем показанным, без лавины уведомлений
-      localStorage.setItem(SEEN_KEY, JSON.stringify(ids));
+      safeSet(SEEN_KEY, JSON.stringify(ids));
       return;
     }
     const seen = new Set<string>(JSON.parse(raw));
     const fresh = ids.filter((id) => !seen.has(id));
     if (fresh.length) {
       fresh.forEach((id) => seen.add(id));
-      localStorage.setItem(SEEN_KEY, JSON.stringify([...seen]));
+      safeSet(SEEN_KEY, JSON.stringify([...seen]));
       const items = fresh.map((id) => ACHIEVEMENTS.find((a) => a.id === id)!).map((a) => ({ icon: a.icon, title: `Достижение: ${a.title}`, desc: a.desc }));
       setQueue((q) => [...q, ...items]);
       celebrate(60);

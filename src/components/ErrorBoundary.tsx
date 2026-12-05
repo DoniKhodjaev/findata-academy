@@ -24,9 +24,10 @@ export const isChunkError = (e: unknown) => /dynamically imported module|Failed 
 
 export function reloadOnce() {
   const key = 'fda-reloaded-at';
-  const last = Number(sessionStorage.getItem(key) || 0);
+  let last = 0;
+  try { last = Number(sessionStorage.getItem(key) || 0); } catch { /* нет доступа */ }
   if (Date.now() - last < 30_000) return; // защита от бесконечной перезагрузки
-  sessionStorage.setItem(key, String(Date.now()));
+  try { sessionStorage.setItem(key, String(Date.now())); } catch { return; } // без отметки не перезагружаемся, чтобы не зациклиться
   location.reload();
 }
 

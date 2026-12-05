@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useStore, setState, getState, replaceState, resetState, type State } from '../lib/store';
 import { Button, Card, Page } from '../components/ui';
 import { SyncCard } from '../components/SyncCard';
-import { ProfileCard, ReminderCard, InstallCard, TelegramCard } from '../components/SettingsCards';
+import { ProfileCard, ReminderCard, InstallCard, TelegramCard, StorageCard } from '../components/SettingsCards';
 
 export default function Settings() {
   const s = useStore((x) => x);
@@ -35,6 +35,7 @@ export default function Settings() {
         <InstallCard />
         <TelegramCard />
         <ReminderCard />
+        <StorageCard />
         <Card>
           <h3 className="mb-3 text-lg font-extrabold">Программа</h3>
           <label className="block text-sm font-semibold">Дата старта</label>

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { safeAuthStorage } from './safeStorage';
 
 // Публичные ключи: доступ к данным защищён политиками RLS (каждый видит только свою строку).
 const SUPABASE_URL = 'https://dcneuqtjulqyvtfslopa.supabase.co';
@@ -11,6 +12,7 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     persistSession: true,
     autoRefreshToken: true,
     storageKey: 'fda-auth',
+    storage: safeAuthStorage,
   },
 });
 
