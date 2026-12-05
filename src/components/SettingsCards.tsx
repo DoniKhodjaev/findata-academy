@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { botInfo, myReminder, connectTelegram, updateReminder, disconnectTelegram, type BotInfo, type ReminderRow } from '../lib/telegram';
 import { useStore, setState, getState, type PublicProfileSettings } from '../lib/store';
 import { publishProfile, profileUrl, slugify } from '../lib/profile';
 import { useSync } from '../lib/sync';
@@ -129,6 +130,79 @@ export function InstallCard() {
           )}
         </>
       )}
+    </Card>
+  );
+}
+
+export function TelegramCard() {
+  const sync = useSync();
+  const [info, setInfo] = useState<BotInfo | null>(null);
+  const [row, setRow] = useState<ReminderRow | null>(null);
+  const [hour, setHour] = useState(19);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+
+  const refresh = async () => {
+    const r = await myReminder();
+    setRow(r);
+    if (r) setHour(r.hour);
+    return r;
+  };
+  useEffect(() => { botInfo().then(setInfo); }, []);
+  useEffect(() => { if (sync.email) void refresh(); }, [sync.email]);
+  // После перехода в Telegram ждём, пока бот привяжет чат
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setInterval(async () => { const r = await refresh(); if (r?.chat_id) { setWaiting(false); setMsg('Telegram подключён ✅ Бари напишет в выбранный час.'); } }, 3000);
+    return () => clearInterval(t);
+  }, [waiting]);
+
+  async function connect() {
+    if (!info?.username) return;
+    setBusy(true); setMsg('');
+    try {
+      const link = await connectTelegram(hour, info.username);
+      window.open(link, '_blank', 'noopener');
+      setWaiting(true);
+      setMsg('Открылся Telegram — нажми там «Запустить» (Start). Подключение подтвердится здесь автоматически.');
+    } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); }
+  }
+
+  const connected = !!row?.chat_id;
+  return (
+    <Card>
+      <div className="flex items-start gap-3">
+        <Mascot pose="hello" size={64} className="shrink-0 animate-float" />
+        <div>
+          <h3 className="text-lg font-extrabold">💬 Напоминания в Telegram</h3>
+          <p className="text-sm text-slate-600">Бари будет каждый день в выбранный час присылать план на сегодня, серию дней и число карточек к повторению. Команды бота: /today, /stop, /start.</p>
+        </div>
+      </div>
+      {!info ? <p className="mt-3 text-sm text-slate-500">Проверяю бота…</p> : !info.configured ? (
+        <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm">Бот ещё не настроен: нужен токен от @BotFather в секретах Supabase (инструкция — в README, раздел «Telegram-бот»).</p>
+      ) : !sync.email ? (
+        <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm">Войдите в аккаунт в блоке «Синхронизация» — напоминания привязываются к аккаунту.</p>
+      ) : (
+        <div className="mt-3 space-y-3">
+          <label className="flex items-center gap-2 text-sm">
+            <span className="font-semibold">Время (Ташкент):</span>
+            <select value={hour} onChange={async (e) => { const h = Number(e.target.value); setHour(h); if (row) { await updateReminder({ hour: h }); await refresh(); } }} className="rounded-lg border border-line px-2 py-1.5">
+              {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}
+            </select>
+          </label>
+          {connected ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800">{row!.enabled ? '✅ Подключён' : '⏸ На паузе'} · @{info.username}</span>
+              <Button variant="ghost" onClick={async () => { await updateReminder({ enabled: !row!.enabled }); await refresh(); }}>{row!.enabled ? 'Пауза' : 'Включить'}</Button>
+              <Button variant="ghost" onClick={async () => { await disconnectTelegram(); await refresh(); setMsg('Отключено.'); }}>Отключить</Button>
+            </div>
+          ) : (
+            <Button onClick={() => void connect()} disabled={busy}>{waiting ? '⏳ Жду подтверждения из Telegram…' : 'Подключить Telegram'}</Button>
+          )}
+        </div>
+      )}
+      {msg && <p className="mt-2 text-sm font-semibold">{msg}</p>}
     </Card>
   );
 }

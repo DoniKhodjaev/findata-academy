@@ -29,7 +29,7 @@ export interface PyTask {
   check: string; // python-код: assert … ; переменная result уже определена
 }
 
-export const PY_LEVELS = ['Основы', 'pandas', 'Аналитика', 'Финансы и статистика'];
+export const PY_LEVELS = ['Основы', 'pandas', 'Аналитика', 'Финансы и статистика', 'Продвинутые'];
 
 export const PY_TASKS: PyTask[] = [
   {
@@ -129,5 +129,33 @@ export const PY_TASKS: PyTask[] = [
     starter: 'flows = [-1_000_000_000, 300_000_000, 450_000_000, 500_000_000, 400_000_000]\nrate = 0.18\nresult = ...',
     hint: 'sum(cf / (1 + rate) ** t for t, cf in enumerate(flows))',
     check: 'assert abs(result - 88051267.93) < 1, f"получено {result}"',
+  },
+  {
+    id: 'py15', level: 'Продвинутые', title: 'Сводная город × категория',
+    prompt: 'Постройте сводную таблицу суммы `amount` доставленных заказов: строки — город, столбцы — категория, пропуски = 0. В `result` запишите значение для «Ташкент» × «Электроника».',
+    starter: "d = orders[orders.status == 'delivered']\npt = ...\nresult = ...",
+    hint: "pd.pivot_table(d, index='city', columns='category', values='amount', aggfunc='sum', fill_value=0).loc['Ташкент', 'Электроника']",
+    check: "d = orders[orders.status == 'delivered']\nexp = d[(d.city == 'Ташкент') & (d.category == 'Электроника')].amount.sum()\nassert int(result) == int(exp), f'получено {result}'",
+  },
+  {
+    id: 'py16', level: 'Продвинутые', title: 'Размер когорт',
+    prompt: 'Когорта клиента — месяц его первого заказа (любой статус). Сколько клиентов в самой большой когорте? Ответ — число в `result`.',
+    starter: 'first = ...\nresult = ...',
+    hint: "orders.groupby('customer_id').order_date.min().dt.to_period('M').value_counts().max()",
+    check: "exp = orders.groupby('customer_id').order_date.min().dt.to_period('M').value_counts().max()\nassert int(result) == int(exp), f'получено {result}'",
+  },
+  {
+    id: 'py17', level: 'Продвинутые', title: 'Скользящее среднее',
+    prompt: 'Посчитайте дневную сумму `amount` доставленных заказов (resample по дням, пустые дни = 0) и 7-дневное скользящее среднее. В `result` — последнее значение скользящего среднего, округлённое до целого.',
+    starter: "d = orders[orders.status == 'delivered']\ndaily = ...\nresult = ...",
+    hint: "d.set_index('order_date').amount.resample('D').sum().rolling(7).mean().iloc[-1]",
+    check: "d = orders[orders.status == 'delivered']\nexp = round(d.set_index('order_date').amount.resample('D').sum().rolling(7).mean().iloc[-1])\nassert abs(round(float(result)) - exp) <= 1, f'получено {result}, ожидалось ≈ {exp}'",
+  },
+  {
+    id: 'py18', level: 'Продвинутые', title: 'Тренд выручки',
+    prompt: 'Помесячные суммы `amount` доставленных заказов (по порядку месяцев). Оцените линейный тренд `np.polyfit(t, y, 1)`, где t = 0, 1, 2… В `result` — наклон (прирост в месяц), до целого.',
+    starter: "d = orders[orders.status == 'delivered']\ny = ...\nresult = ...",
+    hint: "y = d.groupby(d.order_date.dt.to_period('M')).amount.sum().values; np.polyfit(np.arange(len(y)), y, 1)[0]",
+    check: "d = orders[orders.status == 'delivered']\ny = d.groupby(d.order_date.dt.to_period('M')).amount.sum().values\nexp = np.polyfit(np.arange(len(y)), y, 1)[0]\nassert abs(float(result) - exp) <= 1, f'получено {result}, ожидалось ≈ {exp:.0f}'",
   },
 ];

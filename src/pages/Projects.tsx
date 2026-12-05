@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { celebrateOnce } from '../lib/confetti';
 import { Link, useParams } from 'react-router-dom';
 import { BIG_PROJECTS, type BigProject, type ProjectStep } from '../data/bigProjects';
 import { PRACTICE_ANSWERS, fileUrl } from '../data/practice';
@@ -158,6 +159,8 @@ export function ProjectPage() {
   const p = BIG_PROJECTS.find((x) => x.id === id);
   const s = useStore((x) => x);
   const [open, setOpen] = useState<string | null>(null);
+  const pct = p ? projectProgress(s, p).pct : 0;
+  useEffect(() => { if (p && pct === 100) celebrateOnce(`project:${p.id}`); }, [pct, p]);
   if (!p) return <Page title="Проект не найден"><Link to="/projects">← ко всем проектам</Link></Page>;
   const pr = projectProgress(s, p);
   const repoKey = `bp-repo:${p.id}`;

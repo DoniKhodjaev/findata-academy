@@ -126,3 +126,65 @@ textarea.code,
 .code {
   font-family: var(--font-mono);
 }
+
+/* ───────── Анимации ───────── */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-1.5deg); }
+}
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -20px, 0) rotate(0); opacity: 1; }
+  100% { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--rot)); opacity: 0.9; }
+}
+@keyframes shine {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+.page-enter { animation: fade-up 0.35s ease-out both; }
+.animate-float { animation: float 4s ease-in-out infinite; }
+.animate-pop { animation: pop 0.35s ease-out both; }
+.animate-wiggle { animation: wiggle 0.5s ease-in-out 2; }
+.stagger > * { animation: fade-up 0.4s ease-out both; }
+.stagger > *:nth-child(2) { animation-delay: 0.04s; }
+.stagger > *:nth-child(3) { animation-delay: 0.08s; }
+.stagger > *:nth-child(4) { animation-delay: 0.12s; }
+.stagger > *:nth-child(5) { animation-delay: 0.16s; }
+.stagger > *:nth-child(6) { animation-delay: 0.2s; }
+.stagger > *:nth-child(n + 7) { animation-delay: 0.24s; }
+.shine {
+  background-image: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shine 2.6s ease-in-out infinite;
+}
+input[type='checkbox']:checked { animation: pop 0.25s ease-out; }
+
+.confetti-box { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
+.confetti-box i { position: absolute; top: -20px; border-radius: 2px; animation-name: confetti-fall; animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1); animation-fill-mode: forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter, .animate-float, .animate-pop, .animate-wiggle, .stagger > *, .shine, input[type='checkbox']:checked { animation: none !important; }
+}
+
+/* Печать сертификата */
+@media print {
+  aside, header, .no-print { display: none !important; }
+  main { padding: 0 !important; }
+  .lg\:pl-64 { padding-left: 0 !important; }
+  body { background: white; }
+  .print-sheet { box-shadow: none !important; border: none !important; }
+}

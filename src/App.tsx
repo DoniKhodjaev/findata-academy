@@ -21,6 +21,9 @@ const LabPage = lazy(() => import('./pages/Practice').then((m) => ({ default: m.
 const Present = lazy(() => import('./pages/Present'));
 const ProjectsList = lazy(() => import('./pages/Projects').then((m) => ({ default: m.ProjectsList })));
 const ProjectPage = lazy(() => import('./pages/Projects').then((m) => ({ default: m.ProjectPage })));
+const CoursesList = lazy(() => import('./pages/Courses').then((m) => ({ default: m.CoursesList })));
+const CoursePage = lazy(() => import('./pages/Courses').then((m) => ({ default: m.CoursePage })));
+const Certificate = lazy(() => import('./pages/Courses').then((m) => ({ default: m.Certificate })));
 const Interview = lazy(() => import('./pages/Interview'));
 const PublicProfile = lazy(() => import('./pages/PublicProfile'));
 
@@ -57,6 +60,9 @@ function Shell() {
             <Route path="/practice" element={<PracticeList />} />
             <Route path="/practice/:id" element={<LabPage />} />
             <Route path="/present" element={<Present />} />
+            <Route path="/courses" element={<CoursesList />} />
+            <Route path="/courses/:id" element={<CoursePage />} />
+            <Route path="/courses/:id/certificate" element={<Certificate />} />
             <Route path="/projects" element={<ProjectsList />} />
             <Route path="/projects/:id" element={<ProjectPage />} />
             <Route path="/interview" element={<Interview />} />

@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { celebrate, celebrateOnce } from '../lib/confetti';
 import { Link, useParams } from 'react-router-dom';
 import { LABS, PRACTICE_ANSWERS, CLEAN_EXPECT, PNL_EXPECT, LOAN_EXPECT, fileUrl, type Lab, type PracticeQuestion } from '../data/practice';
 import { useStore, setState, today, type State } from '../lib/store';
@@ -105,8 +106,9 @@ function Question({ lab, q, n }: { lab: Lab; q: PracticeQuestion; n: number }) {
                 <Button variant="dark" onClick={() => submit()}>Проверить</Button>
               </>
             )}
-            {result === true && <span className="font-bold text-emerald-700">✓ Верно</span>}
-            {result === false && <span className="font-bold text-rose-700">✗ Пока неверно</span>}
+            {result === true && <span className="animate-pop font-bold text-emerald-700">✓ Верно</span>}
+            {result === false && <span className="sr-only">неверно</span>}
+            {result === false && <span className="animate-wiggle inline-block font-bold text-rose-700">✗ Пока неверно</span>}
             <button onClick={() => setHint((h) => !h)} className="text-sm font-semibold text-emerald-700 hover:underline">💡 Подсказка</button>
           </div>
           {hint && <div className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm"><Md>{q.hint}</Md></div>}
@@ -159,6 +161,7 @@ function Upload({ lab }: { lab: Lab }) {
       }
       setItems(res);
       const passed = res.filter((x) => x.ok).length;
+      if (passed === res.length) celebrate();
       setState((s) => ({ ...s, uploads: { ...(s.uploads ?? {}), [lab.id]: { ok: passed === res.length, passed, total: res.length, date: today() } } }));
     } catch (e) {
       setErr(`Не удалось прочитать файл: ${(e as Error).message}. Проверьте, что это ${up.accept}.`);
@@ -219,6 +222,8 @@ export function LabPage() {
   const { id } = useParams();
   const lab = LABS.find((l) => l.id === id);
   const s = useStore((x) => x);
+  const labDone = lab ? labStatus(s, lab).done : false;
+  useEffect(() => { if (lab && labDone) celebrateOnce(`lab:${lab.id}`); }, [labDone, lab]);
   if (!lab) return <Page title="Практикум не найден"><Link to="/practice">← ко всем практикумам</Link></Page>;
   const st = labStatus(s, lab);
   const m = MODULE_LABEL[lab.module];

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { celebrateOnce } from '../lib/confetti';
 import { Link } from 'react-router-dom';
 import { WEEKS, MONTHS, weekKeys } from '../data/roadmap';
 import { CERTS } from '../data/career';
@@ -59,6 +60,7 @@ export default function Dashboard() {
   const planDone = plan.filter((x) => s.done[x.key]).length;
   const planMin = plan.reduce((a, x) => a + x.minutes, 0);
   const greet = planDone === plan.length ? 'День закрыт! Ты молодец — серия продолжается 🔥' : streak >= 3 ? `Серия ${streak} дней подряд — не прерывай её! Вот план на сегодня.` : 'Привет! Я Бари. Собрал тебе план на сегодня — начни с первого пункта.';
+  useEffect(() => { if (plan.length && planDone === plan.length) celebrateOnce(`plan:${new Date().toDateString()}`); }, [planDone, plan.length]);
   const daysLeft = Math.max(0, Math.ceil((new Date(s.startDate).getTime() + (s.track === 'intensive' ? 16 : 20) * 7 * 86400000 - Date.now()) / 86400000));
 
   return (
@@ -113,7 +115,7 @@ export default function Dashboard() {
         </div>
       </Card>
 
-      <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="stagger mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat label="Роадмап" value={`${o.roadmapPct}%`} sub={`${o.roadmapDone} из ${o.roadmapTotal} пунктов`} />
         <Stat label="Задачи и практикумы" value={o.sql + o.excel + o.py} sub={`SQL ${o.sql}/${o.sqlTotal} · Excel ${o.excel}/${o.excelTotal} · Py ${o.py}/${o.pyTotal} · 📂 ${o.labs}/${o.labsTotal}`} />
         <Stat label="Часы обучения" value={fmt(o.hours, 1)} sub={`цель 400–500 ч · серия ${streak} дн. 🔥`} />

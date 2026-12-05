@@ -4,6 +4,7 @@ import { supabase, redirectUrl } from './supabase';
 import { getState, applyRemoteState, onLocalChange, isFresh, type State } from './store';
 import { mergeStates } from './merge';
 import { publishProfile } from './profile';
+import { pushDigest } from './telegram';
 
 let lastProfilePush = 0;
 function maybePublishProfile() {
@@ -110,6 +111,7 @@ async function doSync() {
     saveMeta();
     if (meta.dirty) rerun = true;
     maybePublishProfile();
+    pushDigest().catch(() => {});
   }
   setInfo({ status: 'saved', lastSync: Date.now() });
 }

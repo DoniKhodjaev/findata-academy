@@ -22,8 +22,8 @@ export function Mascot({ pose = 'hello', size = 96, className = '' }: { pose?: P
 export function MascotSay({ pose = 'hello', size = 88, children, tone = 'light' }: { pose?: Pose; size?: number; children: ReactNode; tone?: 'light' | 'dark' }) {
   return (
     <div className="flex items-end gap-3">
-      <Mascot pose={pose} size={size} className="shrink-0" />
-      <div className={`relative mb-3 min-w-0 rounded-2xl px-4 py-3 text-[15px] leading-snug shadow-sm ${tone === 'dark' ? 'bg-white/10 text-white' : 'border border-line bg-white text-ink'}`}>
+      <Mascot pose={pose} size={size} className="shrink-0 animate-float" />
+      <div className={`animate-pop relative mb-3 min-w-0 rounded-2xl px-4 py-3 text-[15px] leading-snug shadow-sm ${tone === 'dark' ? 'bg-white/10 text-white' : 'border border-line bg-white text-ink'}`}>
         <span className={`absolute -left-1.5 bottom-4 h-3 w-3 rotate-45 ${tone === 'dark' ? 'bg-white/10' : 'border-b border-l border-line bg-white'}`} />
         {children}
       </div>

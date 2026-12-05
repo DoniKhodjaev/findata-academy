@@ -4,6 +4,7 @@ import { QUIZZES } from '../data/quizzes';
 import { useStore, setState, today } from '../lib/store';
 import { Button, Card, Page, Progress } from '../components/ui';
 import { Mascot } from '../components/Mascot';
+import { celebrate } from '../lib/confetti';
 
 export function QuizList() {
   const scores = useStore((s) => s.quiz);
@@ -51,6 +52,7 @@ export function QuizPage() {
     } else {
       setScore(s);
       setFinished(true);
+      if (s / quiz!.questions.length >= 0.8) celebrate();
       setState((st) => {
         const prev = st.quiz[quiz!.id];
         const best = Math.max(prev?.best ?? 0, s);

@@ -9,6 +9,7 @@ const NAV: { group: string; items: { to: string; label: string; icon: string }[]
     items: [
       { to: '/', label: 'Дашборд', icon: '🏠' },
       { to: '/roadmap', label: 'Роадмап 20 недель', icon: '🗺️' },
+      { to: '/courses', label: 'Курсы', icon: '🎓' },
       { to: '/learn', label: 'Уроки', icon: '📚' },
       { to: '/projects', label: 'Большие проекты', icon: '🏗️' },
     ],
@@ -102,7 +103,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </button>
           <span className="font-extrabold">FinData Academy</span>
         </header>
-        <main className="flex-1">{children}</main>
+        <main key={loc.pathname} className="page-enter flex-1">{children}</main>
       </div>
     </div>
   );

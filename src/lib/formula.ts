@@ -15,7 +15,7 @@ export function normalizeFormula(input: string): string {
 export type EvalResult = { ok: true; value: number | string | boolean } | { ok: false; error: string };
 
 export function evaluate(sheet: Cell[][], formula: string): EvalResult {
-  const hf = HyperFormula.buildFromArray(sheet as (string | number | null)[][], { licenseKey: 'gpl-v3' });
+  const hf = HyperFormula.buildFromArray(sheet as (string | number | null)[][], { licenseKey: 'gpl-v3', useArrayArithmetic: true });
   try {
     const v = hf.calculateFormula(normalizeFormula(formula), 0);
     if (v && typeof v === 'object' && 'type' in v) {
