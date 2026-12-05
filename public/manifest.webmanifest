@@ -1,0 +1,23 @@
+{
+  "name": "FinData Academy — путь Finance Data Analyst",
+  "short_name": "FinData",
+  "description": "20 недель до Finance Data Analyst: уроки, практикумы на реальных файлах, SQL и Python в браузере, тренажёр собеседований.",
+  "lang": "ru",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f4ee",
+  "theme_color": "#10223a",
+  "categories": ["education", "finance", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "План на сегодня", "url": "./#/", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Карточки", "url": "./#/reference", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Тренажёр собеседования", "url": "./#/interview", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "check:content": "node scripts/check-sql.mjs && node scripts/check-excel.mjs",
-    "build:practice": "node scripts/build-practice.mjs"
+    "build:practice": "node scripts/build-practice.mjs",
+    "test": "node --test tests/core.test.ts",
+    "ci": "npm run typecheck && npm test && npm run check:content"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

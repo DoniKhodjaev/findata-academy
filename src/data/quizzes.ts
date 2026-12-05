@@ -119,6 +119,21 @@ export const QUIZZES: Quiz[] = [
     ],
   },
   {
+    id: 'english',
+    title: 'Финансовый английский',
+    icon: '🇬🇧',
+    questions: [
+      { q: 'Как по-английски «выручка»?', options: ['Income tax', 'Revenue', 'Equity', 'Payable'], answer: 1, why: 'Revenue (или net sales) — выручка. Net income — чистая прибыль.' },
+      { q: '«Маржа снизилась на 1,5 п.п.» —', options: ['Margin declined by 1.5%', 'Margin declined by 1.5 pp', 'Margin fell 1.5 times', 'Margin was 1.5 below'], answer: 1, why: 'Изменение доли — в percentage points (pp), а не в процентах.' },
+      { q: 'Что означает «partially offset by»?', options: ['Полностью из-за', 'Частично компенсировано', 'Перенесено на', 'Не связано с'], answer: 1, why: 'Revenue grew…, partially offset by lower Electronics sales.' },
+      { q: 'Дебиторская задолженность —', options: ['Accounts payable', 'Accounts receivable', 'Accrued expenses', 'Retained earnings'], answer: 1, why: 'Receivable — нам должны; payable — мы должны.' },
+      { q: 'NPL расшифровывается как', options: ['Net profit loss', 'Non-performing loans', 'New portfolio limit', 'Net pricing level'], answer: 1, why: 'Неработающие кредиты — обычно 90+ дней просрочки.' },
+      { q: 'Лучшее начало пункта резюме:', options: ['Responsible for dashboards', 'I was doing SQL', 'Built a Power BI dashboard with 25 DAX measures', 'Dashboards, SQL, Excel'], answer: 2, why: 'Сильный глагол + что + инструмент + результат.' },
+      { q: '«Перепроверю и отвечу до конца дня» —', options: ["I'll double-check and get back to you by end of day", 'I will check later maybe', 'Let me think tomorrow', "I don't know"], answer: 0, why: 'Вежливая стандартная формула на встречах.' },
+      { q: 'Free cash flow — это', options: ['Выручка минус налоги', 'Денежный поток после операционных расходов и капзатрат', 'Чистая прибыль', 'Остаток на счёте'], answer: 1, why: 'FCF = операционный денежный поток − Capex.' },
+    ],
+  },
+  {
     id: 'metrics',
     title: 'Метрики e-com и кредитования',
     icon: '📈',

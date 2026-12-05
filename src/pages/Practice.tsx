@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { LABS, PRACTICE_ANSWERS, CLEAN_EXPECT, fileUrl, type Lab, type PracticeQuestion } from '../data/practice';
+import { LABS, PRACTICE_ANSWERS, CLEAN_EXPECT, PNL_EXPECT, LOAN_EXPECT, fileUrl, type Lab, type PracticeQuestion } from '../data/practice';
 import { useStore, setState, today, type State } from '../lib/store';
 import { isCorrect } from '../lib/answers';
-import { checkCleanSales, checkDeck, readTable, type CheckItem, type DeckReport } from '../lib/fileCheck';
+import { checkCleanSales, checkDeck, checkPnl, checkLoan, checkDag, readTable, type CheckItem, type DeckReport } from '../lib/fileCheck';
+import { Mascot, MascotSay } from '../components/Mascot';
 import { Badge, Button, Card, Page, Progress, Md } from '../components/ui';
 
 const MODULE_LABEL: Record<Lab['module'], { title: string; icon: string }> = {
@@ -13,6 +14,7 @@ const MODULE_LABEL: Record<Lab['module'], { title: string; icon: string }> = {
   python: { title: 'Python', icon: '🐍' },
   stats: { title: 'Статистика', icon: '📐' },
   present: { title: 'Презентации', icon: '🎤' },
+  cases: { title: 'Бизнес-кейс', icon: '💼' },
 };
 
 export function labStatus(s: State, lab: Lab) {
@@ -29,6 +31,7 @@ export function PracticeList() {
   const done = LABS.filter((l) => labStatus(s, l).done).length;
   return (
     <Page
+      actions={<Mascot pose="teach" size={88} className="hidden md:block" />}
       title="Практикумы на реальных файлах"
       subtitle="Скачай файл, выполни задание в Excel, PostgreSQL, Power BI, Python или PowerPoint — и введи ответы или загрузи результат. Платформа проверит каждый пункт."
     >
@@ -140,9 +143,15 @@ function Upload({ lab }: { lab: Lab }) {
     setBusy(true);
     try {
       let res: CheckItem[];
+      setDeck(null);
       if (up.kind === 'clean-sales') {
         res = checkCleanSales(await readTable(file), CLEAN_EXPECT, /\.csv$/i.test(file.name));
-        setDeck(null);
+      } else if (up.kind === 'pnl') {
+        res = await checkPnl(file, PNL_EXPECT);
+      } else if (up.kind === 'loan') {
+        res = await checkLoan(file, LOAN_EXPECT);
+      } else if (up.kind === 'dag') {
+        res = await checkDag(file);
       } else {
         const rep = await checkDeck(file);
         setDeck(rep);
@@ -180,8 +189,11 @@ function Upload({ lab }: { lab: Lab }) {
       )}
       {items && (
         <>
-          <div className={`mt-3 rounded-xl px-4 py-3 font-bold ${items.every((x) => x.ok) ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>
-            {items.every((x) => x.ok) ? 'Отлично! Все проверки пройдены ✅' : `Пройдено ${items.filter((x) => x.ok).length} из ${items.length}. Исправьте отмеченное и загрузите снова.`}
+          <div className="mt-3">
+            <MascotSay pose={items.every((x) => x.ok) ? 'celebrate' : 'oops'} size={72}>
+              <b>{items.every((x) => x.ok) ? 'Отлично! Все проверки пройдены ✅' : `Пройдено ${items.filter((x) => x.ok).length} из ${items.length}.`}</b>
+              {!items.every((x) => x.ok) && <> Исправь отмеченное и загрузи снова — так и учатся.</>}
+            </MascotSay>
           </div>
           <CheckList items={items} />
         </>
@@ -222,6 +234,13 @@ export function LabPage() {
         <Progress value={(st.got / st.total) * 100} />
         <span className="shrink-0 text-sm font-bold tabular-nums">{st.got}/{st.total}{st.done && ' 🎉'}</span>
       </div>
+      {st.done && (
+        <Card className="mb-5 border-emerald-200 bg-emerald-50/70">
+          <MascotSay pose="celebrate" size={84}>
+            <b>Практикум выполнен!</b> Сохрани файл в GitHub и добавь строку в README портфолио — рекрутеры любят реальные кейсы.
+          </MascotSay>
+        </Card>
+      )}
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           <Card>

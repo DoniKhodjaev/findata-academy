@@ -191,6 +191,7 @@ export const WEEKS: Week[] = [
       'SQL-песочница платформы: задачи уровня «Основы»',
       'Загрузить датасет Olist в PostgreSQL',
       '40 задач Easy (HackerRank, sql-ex.ru)',
+      'Кейс: «Юнит-экономика даркстора» (8 контрольных ответов)',
     ],
     deliverable: 'Репозиторий sql-practice с решениями + Olist в локальном PostgreSQL.',
     resources: [
@@ -206,6 +207,7 @@ export const WEEKS: Week[] = [
     ],
     lessons: ['sql-basics'],
     quiz: 'sql',
+    labs: ['delivery-unit'],
   },
   {
     n: 6,
@@ -289,6 +291,7 @@ export const WEEKS: Week[] = [
       'Проект 2: SQL-анализ маркетплейса',
       'Итоговый тест месяца 2',
       'Практикум: развернуть базу маркетплейса в своём PostgreSQL и ответить на 6 вопросов',
+      'Практикум: те же запросы на диалекте ClickHouse',
     ],
     deliverable: 'Проект 2 в GitHub + сертификаты HackerRank SQL и Kaggle SQL.',
     resources: [
@@ -302,7 +305,7 @@ export const WEEKS: Week[] = [
     lessons: ['sql-dialects'],
     certs: ['hackerrank-sql-advanced', 'kaggle-sql'],
     quiz: 'sql',
-    labs: ['sql-local'],
+    labs: ['sql-local', 'clickhouse'],
   },
   {
     n: 9,
@@ -409,6 +412,8 @@ export const WEEKS: Week[] = [
       'Прочитать отчётность по МСФО одного банка Узбекистана и выписать 10 метрик',
       'Practice Assessment PL-300 на Microsoft Learn ≥ 80%',
       'Сдать экзамен PL-300',
+      'Кейс: «DCF-оценка финтех-компании»',
+      'English: комментарий к своему P&L на английском (3 предложения)',
     ],
     deliverable: 'Сертификат PL-300 + пост «Как я готовился к PL-300».',
     resources: [
@@ -421,9 +426,10 @@ export const WEEKS: Week[] = [
       r('stat.uz', 'https://stat.uz', 'doc', { ru: true }),
       r('PL-300 — страница сертификата', 'https://learn.microsoft.com/en-us/credentials/certifications/power-bi-data-analyst-associate/', 'course'),
     ],
-    lessons: ['fin-unit', 'fin-credit'],
+    lessons: ['fin-unit', 'fin-credit', 'english-statements'],
     certs: ['pl-300', 'coursera-powerbi'],
     quiz: 'metrics',
+    labs: ['dcf'],
   },
   {
     n: 13,
@@ -539,6 +545,8 @@ export const WEEKS: Week[] = [
       'freeCodeCamp Data Analysis with Python — проекты',
       'Итоговый тест месяца 4',
       'Практикум с файлом: «Портфель рассрочек в pandas»',
+      'Кейс: «Эффективность коллекшна»',
+      'Практикум: Airflow DAG для курсов ЦБ (проверка файла)',
     ],
     deliverable: 'Проекты 4 и 5 в GitHub + сертификат freeCodeCamp.',
     resources: [
@@ -551,7 +559,7 @@ export const WEEKS: Week[] = [
     lessons: ['py-finance'],
     certs: ['fcc-data-analysis', 'kaggle-ml'],
     quiz: 'python',
-    labs: ['python-loans'],
+    labs: ['python-loans', 'collection', 'airflow-dag'],
   },
   {
     n: 17,
@@ -593,6 +601,8 @@ export const WEEKS: Week[] = [
       'По желанию: MOS Excel Expert или Oracle 1Z0-071',
       'Резюме на русском и английском (1 страница)',
       'Обновить hh.uz, LinkedIn, Habr Career',
+      'Опубликовать страницу «Мой путь» и добавить ссылку в резюме и LinkedIn',
+      'Перевести резюме на английский по формуле Verb + what + tool + result',
     ],
     deliverable: 'Резюме (PDF) + все профили обновлены.',
     resources: [
@@ -600,7 +610,7 @@ export const WEEKS: Week[] = [
       r('hh.uz', 'https://hh.uz', 'tool', { ru: true }),
       r('Habr Career', 'https://career.habr.com', 'tool', { ru: true }),
     ],
-    lessons: ['career-resume'],
+    lessons: ['career-resume', 'english-career'],
     certs: ['google-da', 'mos-excel', 'oracle-071'],
   },
   {
@@ -618,6 +628,7 @@ export const WEEKS: Week[] = [
       'Каждый день: 1 бизнес-кейс + 1 вопрос по финансам',
       '6 STAR-историй письменно',
       '2 пробных собеседования',
+      'Каждый день: 1 раунд тренажёра собеседования (SQL live, кейс или блиц)',
     ],
     deliverable: 'Банк ответов и STAR-историй в разделе «Работа».',
     resources: [

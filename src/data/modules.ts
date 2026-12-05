@@ -8,6 +8,7 @@ export const MODULES: Module[] = [
   { id: 'powerbi', title: 'Power BI', icon: '📊', color: 'yellow', desc: 'Power Query, моделирование, DAX, дизайн, PL-300' },
   { id: 'python', title: 'Python', icon: '🐍', color: 'indigo', desc: 'Основы, pandas, визуализация, финансы, скоринг' },
   { id: 'present', title: 'Презентации в PowerPoint', icon: '🎤', color: 'orange', desc: 'Структура, action titles, графики на слайдах, техника PowerPoint, защита' },
+  { id: 'english', title: 'Финансовый английский', icon: '🇬🇧', color: 'blue', desc: 'Лексика отчётности и банка, фразы для отчётов, резюме, LinkedIn и собеседований' },
   { id: 'career', title: 'Карьера и бренд', icon: '🚀', color: 'rose', desc: 'Роль, портфолио, резюме, бренд, собеседования' },
 ];
 

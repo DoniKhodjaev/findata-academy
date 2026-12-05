@@ -2,11 +2,12 @@ import { Link, useParams } from 'react-router-dom';
 import { LESSONS, MODULES, lessonById, moduleById } from '../data/modules';
 import { useStore, toggleDone } from '../lib/store';
 import { Card, Page, Progress, Md, Button } from '../components/ui';
+import { Mascot } from '../components/Mascot';
 
 export function LearnList() {
   const done = useStore((s) => s.done);
   return (
-    <Page title="Уроки" subtitle="Теория по каждому навыку: коротко, с примерами из маркетплейса и финтеха. Уроки лежат в папке src/data/lessons — их легко дополнять.">
+    <Page actions={<Mascot pose="teach" size={88} className="hidden md:block" />} title="Уроки" subtitle="Теория по каждому навыку: коротко, с примерами из маркетплейса и финтеха. Уроки лежат в папке src/data/lessons — их легко дополнять.">
       <div className="grid gap-5 md:grid-cols-2">
         {MODULES.map((m) => {
           const ls = LESSONS.filter((l) => l.module === m.id);

@@ -13,7 +13,7 @@ export interface PracticeQuestion {
 
 export interface Lab {
   id: string;
-  module: 'excel' | 'sql' | 'powerbi' | 'python' | 'stats' | 'present';
+  module: 'excel' | 'sql' | 'powerbi' | 'python' | 'stats' | 'present' | 'cases';
   title: string;
   week: number;
   level: 'Базовый' | 'Средний' | 'Продвинутый';
@@ -23,7 +23,7 @@ export interface Lab {
   files: { name: string; desc: string }[];
   steps: string[];
   questions: PracticeQuestion[];
-  upload?: { kind: 'clean-sales' | 'deck'; title: string; desc: string; accept: string };
+  upload?: { kind: 'clean-sales' | 'deck' | 'pnl' | 'loan' | 'dag'; title: string; desc: string; accept: string };
 }
 
 const CITIES = ['Ташкент', 'Самарканд', 'Бухара', 'Андижан', 'Наманган', 'Фергана'];
@@ -83,6 +83,7 @@ export const LABS: Lab[] = [
       { id: 'mom_june', q: 'Рост выручки в июне к маю, % (1 знак)', type: 'number', unit: '%', tol: 0.05, hint: '(июнь / май − 1) × 100' },
       { id: 'share_el', q: 'Доля Электроники в выручке за полугодие, % (1 знак)', type: 'number', unit: '%', tol: 0.05, hint: 'Выручка Электроники / вся выручка × 100' },
     ],
+    upload: { kind: 'pnl', title: 'Загрузите свою книгу Excel', desc: 'Проверим лист «Транзакции» (month, commission, revenue) и наличие отдельного листа P&L.', accept: '.xlsx' },
   },
   {
     id: 'excel-loan',
@@ -109,6 +110,7 @@ export const LABS: Lab[] = [
       { id: 'over_diff', q: 'Переплата при дифференцированных платежах', type: 'number', unit: 'сум', tol: 0.05, hint: 'Сумма процентов дифференцированного графика.' },
       { id: 'eff', q: 'Эффективная годовая ставка, % (2 знака)', type: 'number', unit: '%', tol: 0.01, hint: '`=EFFECT(28%; 12)`' },
     ],
+    upload: { kind: 'loan', title: 'Загрузите заполненный график', desc: 'Проверим лист «График»: платежи, проценты, тело долга, остаток после 6-го и последнего платежа, даты.', accept: '.xlsx' },
   },
   {
     id: 'excel-budget',
@@ -252,6 +254,140 @@ export const LABS: Lab[] = [
     ],
   },
   {
+    id: 'delivery-unit',
+    module: 'cases',
+    title: 'Юнит-экономика даркстора',
+    week: 5,
+    level: 'Средний',
+    minutes: 120,
+    tools: 'Excel (Power Query, сводные) или Python (pandas)',
+    story: 'Даркстор быстрой доставки отработал октябрь: 8 тысяч заказов, но EBITDA отрицательная. Директор спрашивает, зарабатываем ли мы на заказе и сколько заказов нужно для безубыточности.',
+    files: [
+      { name: 'delivery_orders.csv', desc: 'Заказы за октябрь: зона, корзина, промо, время доставки, курьер, отмена' },
+      { name: 'courier_shifts.csv', desc: 'Смены курьеров: часы, заказы, оплата' },
+      { name: 'delivery_assumptions.csv', desc: 'Наценка, упаковка, эквайринг, аренда, персонал' },
+    ],
+    steps: [
+      'Исключите отменённые заказы (cancelled = 1) из всех расчётов.',
+      'Маржа товара на заказ = корзина × наценка − промо.',
+      'Переменные затраты: упаковка + эквайринг (от оплаченной суммы: корзина − промо) + курьеры (сумма pay из смен / заказы).',
+      'Contribution margin (CM) = маржа товара − переменные затраты; EBITDA = Σ CM − аренда − персонал.',
+      'Точка безубыточности = постоянные расходы / CM на заказ (округлить вверх).',
+    ],
+    questions: [
+      { id: 'orders', q: 'Сколько заказов без отмен?', type: 'number', hint: 'COUNTIFS(cancelled; 0)' },
+      { id: 'aov', q: 'Средний чек (basket_value) заказов без отмен, до целого', type: 'number', unit: 'сум', tol: 1, hint: 'AVERAGEIFS / mean()' },
+      { id: 'uph', q: 'UPH: заказы на один час смены курьеров (2 знака)', type: 'number', tol: 0.005, hint: 'Заказы без отмен / Σ hours в courier_shifts' },
+      { id: 'courier_cpo', q: 'Стоимость курьера на заказ (Σ pay / заказы), до целого', type: 'number', unit: 'сум', tol: 1, hint: 'Σ pay из courier_shifts / заказы без отмен' },
+      { id: 'cm_order', q: 'Contribution margin на заказ, до целого', type: 'number', unit: 'сум', tol: 1, hint: '(Σ маржа товара − Σ упаковка − Σ эквайринг − Σ курьеры) / заказы' },
+      { id: 'late', q: 'Доля опозданий (delivery_min > 25), % (1 знак)', type: 'number', unit: '%', tol: 0.05, hint: 'Среди заказов без отмен' },
+      { id: 'slow_zone', q: 'Зона с самым долгим средним временем доставки', type: 'choice', options: ['Юнусабад', 'Чиланзар', 'Мирзо-Улугбек', 'Яккасарай', 'Сергели'], hint: 'Среднее delivery_min по зонам' },
+      { id: 'breakeven_orders', q: 'Заказов в месяц для безубыточности (округлить вверх)', type: 'number', tol: 1, hint: '(rent_month + staff_month) / CM на заказ' },
+    ],
+  },
+  {
+    id: 'collection',
+    module: 'cases',
+    title: 'Эффективность коллекшна',
+    week: 16,
+    level: 'Продвинутый',
+    minutes: 90,
+    tools: 'SQL или Python: агрегаты по корзинам, каналам, агентам',
+    story: 'Отдел взыскания рассрочки (Collection) просит оценить, сколько денег возвращается по корзинам просрочки, какой канал выгоднее и кто из агентов работает лучше.',
+    files: [{ name: 'collection_cases.csv', desc: '6 000 кейсов: корзина DPD, долг, канал, контакты и их стоимость, обещание оплатить, оплата, агент' }],
+    steps: [
+      'Recovery rate = Σ paid_amount / Σ debt_amount.',
+      'Cure rate = доля кейсов, где оплачен весь долг (paid_amount ≥ debt_amount).',
+      'Promise-to-pay kept = среди кейсов с promise_to_pay = 1 доля оплативших ≥ 99% долга.',
+      'Эффективность канала = Σ paid / Σ contact_cost — сколько сум вернули на 1 сум затрат.',
+      'Агенты: только канал call, recovery по агенту.',
+    ],
+    questions: [
+      { id: 'recovery', q: 'Общий recovery rate, % (2 знака)', type: 'number', unit: '%', tol: 0.005, hint: 'Σ paid / Σ debt × 100' },
+      { id: 'rec_1_30', q: 'Recovery rate корзины 1–30, % (2 знака)', type: 'number', unit: '%', tol: 0.005, hint: 'Фильтр bucket = 1-30' },
+      { id: 'cure_90', q: 'Cure rate корзины 90+, % (2 знака)', type: 'number', unit: '%', tol: 0.005, hint: 'Доля paid_amount ≥ debt_amount' },
+      { id: 'ptp_kept', q: 'Доля выполненных обещаний оплатить, % (2 знака)', type: 'number', unit: '%', tol: 0.005, hint: 'promise_to_pay = 1 и paid ≥ 0,99 × debt' },
+      { id: 'best_channel_31_60', q: 'Какой канал даёт больше всего сум на 1 сум затрат в корзине 31–60?', type: 'choice', options: ['sms', 'call', 'visit', 'push'], hint: 'Σ paid / Σ contact_cost по каналам, bucket = 31-60' },
+      { id: 'cost_per_sum', q: 'Стоимость взыскания: Σ contact_cost / Σ paid × 100 (3 знака)', type: 'number', tol: 0.0005, hint: 'Сколько тийин затрат на 1 сум взысканного' },
+      { id: 'best_agent', q: 'Лучший агент по recovery на звонках (agent_id)', type: 'text', hint: 'channel = call, GROUP BY agent_id, Σ paid / Σ debt' },
+    ],
+  },
+  {
+    id: 'dcf',
+    module: 'cases',
+    title: 'DCF-оценка финтех-компании',
+    week: 12,
+    level: 'Продвинутый',
+    minutes: 120,
+    tools: 'Excel: финансовая модель, NPV, таблица чувствительности',
+    story: 'Инвестиционный комитет рассматривает долю в быстрорастущем финтехе. Постройте DCF-модель и оцените стоимость компании и акции.',
+    files: [{ name: 'dcf_task.xlsx', desc: 'Лист «Допущения» и шаблон «DCF (заполнить)» на 2027–2031' }],
+    steps: [
+      'Выручка_t = Выручка_t−1 × (1 + рост_t), год 0 — 2026.',
+      'EBITDA = выручка × маржа; D&A и Capex — % выручки; EBIT = EBITDA − D&A.',
+      'NOPAT = EBIT × (1 − налог); ΔNWC = NWC% × (Выручка_t − Выручка_t−1).',
+      'FCFF = NOPAT + D&A − Capex − ΔNWC; PV = FCFF / (1 + WACC)^t, t = 1…5.',
+      'TV = FCFF_2031 × (1 + g) / (WACC − g); EV = Σ PV + TV / (1 + WACC)^5; цена = (EV − чистый долг) / акции.',
+    ],
+    questions: [
+      { id: 'rev2031', q: 'Выручка 2031, до целого', type: 'number', unit: 'сум', tol: 1, hint: 'Пять лет роста от выручки 2026' },
+      { id: 'fcf2027', q: 'FCFF 2027, до целого (может быть отрицательным)', type: 'number', unit: 'сум', tol: 1, hint: 'Большой ΔNWC при росте 45% съедает поток' },
+      { id: 'pv_fcf', q: 'Сумма приведённых FCFF 2027–2031', type: 'number', unit: 'сум', tol: 1, hint: 'Σ FCFF_t / 1,22^t' },
+      { id: 'tv', q: 'Терминальная стоимость на 2031 год', type: 'number', unit: 'сум', tol: 1, hint: 'Формула Гордона' },
+      { id: 'ev', q: 'Enterprise Value', type: 'number', unit: 'сум', tol: 1, hint: 'Σ PV FCFF + PV(TV)' },
+      { id: 'tv_share', q: 'Доля PV терминальной стоимости в EV, % (1 знак)', type: 'number', unit: '%', tol: 0.05, hint: 'PV(TV) / EV' },
+      { id: 'price', q: 'Цена одной акции, до целого', type: 'number', unit: 'сум', tol: 1, hint: '(EV − чистый долг) / количество акций' },
+    ],
+  },
+  {
+    id: 'clickhouse',
+    module: 'sql',
+    title: 'Те же данные в ClickHouse',
+    week: 8,
+    level: 'Средний',
+    minutes: 60,
+    tools: 'ClickHouse (clickhouse-local, Docker или ClickHouse Cloud trial): uniqExact, countIf, quantile',
+    story: 'В Uzum Market аналитика работает на ClickHouse. Повторите запросы к базе маркетплейса на диалекте ClickHouse — синтаксис функций отличается от PostgreSQL.',
+    files: [
+      { name: 'orders.csv', desc: 'Заказы' },
+      { name: 'order_items.csv', desc: 'Позиции заказов' },
+      { name: 'products.csv', desc: 'Товары' },
+    ],
+    steps: [
+      'Самый простой способ — clickhouse-local: CSV читаются прямо из файла, без загрузки в базу.',
+      "Пример: `SELECT count() FROM file('orders.csv', CSVWithNames)`.",
+      'Используйте функции ClickHouse: `uniqExact`, `countIf`, `sumIf`, `toStartOfMonth`, `quantileExact`.',
+      'Сохраните запросы в репозиторий рядом с версиями для PostgreSQL — это хороший пример для собеседования.',
+    ],
+    questions: [
+      { id: 'buyers2026', q: 'Уникальных покупателей с доставленными заказами в 2026 году', type: 'number', hint: "uniqExact(customer_id) WHERE status = 'delivered' AND order_date >= '2026-01-01'" },
+      { id: 'cancel_pct', q: 'Доля отменённых заказов в 2026 году, % (2 знака)', type: 'number', unit: '%', tol: 0.005, hint: "round(countIf(status = 'cancelled') * 100 / count(), 2)" },
+      { id: 'avg_items', q: 'Среднее количество штук товара в заказе (2 знака)', type: 'number', tol: 0.005, hint: 'Сначала sum(quantity) по order_id, потом avg' },
+      { id: 'top_cat', q: 'Категория с наибольшим GMV доставленных заказов в 2026', type: 'choice', options: ['Электроника', 'Одежда', 'Дом', 'Красота', 'Продукты', 'Детские товары'], hint: 'JOIN order_items и products, sum(quantity * price)' },
+      { id: 'p90_delivery', q: '90-й перцентиль срока доставки доставленных заказов, дней', type: 'number', tol: 0.5, hint: 'quantileExact(0.9)(delivery_days)' },
+    ],
+  },
+  {
+    id: 'airflow-dag',
+    module: 'python',
+    title: 'Airflow DAG: ежедневная загрузка курсов ЦБ',
+    week: 16,
+    level: 'Продвинутый',
+    minutes: 90,
+    tools: 'Python, Apache Airflow (локально через Docker или Astro CLI)',
+    story: 'Плюс в вакансии Uzum Market — Airflow. Напишите DAG, который каждое утро забирает курсы валют ЦБ РУз, проверяет их и сохраняет в базу.',
+    files: [],
+    steps: [
+      'Задачи: extract (API cbu.uz) → transform (валидация) → load (UPSERT в PostgreSQL) → report.',
+      'Расписание `@daily` (или cron `0 9 * * *`), `start_date`, `catchup=False`, `retries` в default_args.',
+      'Пароли и строки подключения — только через Airflow Connections/Variables, не в коде.',
+      'Можно писать в стиле TaskFlow (`@dag`, `@task`) или классических операторов.',
+      'Загрузите .py файл — платформа проверит структуру DAG (не запуская код).',
+    ],
+    questions: [],
+    upload: { kind: 'dag', title: 'Загрузите файл DAG', desc: 'Файл .py с DAG. Проверяется структура: расписание, задачи, зависимости, источник, отсутствие секретов.', accept: '.py' },
+  },
+  {
     id: 'present-redo',
     module: 'present',
     title: 'Переделать плохую презентацию',
@@ -280,6 +416,8 @@ export const LABS: Lab[] = [
 
 type AnswerMap = Record<string, Record<string, unknown>>;
 export const PRACTICE_ANSWERS = ANSWERS as AnswerMap;
+export const PNL_EXPECT = (ANSWERS as AnswerMap)['excel-pnl']._check as { comm: Record<string, number>; revenue: number; rows: number };
+export const LOAN_EXPECT = (ANSWERS as AnswerMap)['excel-loan']._check as { n: number; pmt: number; int1: number; bal6: number };
 export const CLEAN_EXPECT = (ANSWERS as AnswerMap)['excel-clean']._check as { orders: number; revenue: number; tashkent: number; cities: string[]; categories: string[] };
 export const LAB_CITIES = CITIES;
 

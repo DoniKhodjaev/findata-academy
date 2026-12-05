@@ -23,11 +23,18 @@ function colIndex(ref: string) {
   return n - 1;
 }
 
-/** Первый лист xlsx как массив строк. Числа остаются числами, текст — текстом. */
-export async function readXlsx(file: File): Promise<CellValue[][]> {
+/** Имена листов книги. */
+export async function sheetNames(file: File): Promise<string[]> {
+  const z = await zip(file);
+  return byTag(parseXml(await z.file('xl/workbook.xml')!.async('string')), 'sheet').map((s) => s.getAttribute('name') ?? '');
+}
+
+/** Лист xlsx как массив строк (по умолчанию первый; можно выбрать по части имени). Числа остаются числами, текст — текстом. */
+export async function readXlsx(file: File, sheetMatch?: RegExp): Promise<CellValue[][]> {
   const z = await zip(file);
   const wb = parseXml(await z.file('xl/workbook.xml')!.async('string'));
-  const firstSheet = byTag(wb, 'sheet')[0];
+  const sheets = byTag(wb, 'sheet');
+  const firstSheet = (sheetMatch && sheets.find((sh) => sheetMatch.test(sh.getAttribute('name') ?? ''))) || sheets[0];
   const rid = firstSheet.getAttribute('r:id') ?? firstSheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
   const rels = parseXml(await z.file('xl/_rels/workbook.xml.rels')!.async('string'));
   const target = byTag(rels, 'Relationship').find((r) => r.getAttribute('Id') === rid)?.getAttribute('Target') ?? 'worksheets/sheet1.xml';
@@ -205,4 +212,74 @@ export async function checkDeck(file: File): Promise<DeckReport> {
     { label: 'Минимум 2 графика или изображения графиков', ok: visuals >= 2, detail: `Найдено: ${visuals}` },
   ];
   return { slides, items };
+}
+
+
+// ─────────── P&L маркетплейса: лист транзакций с commission и revenue
+export interface PnlExpect { comm: Record<string, number>; revenue: number; rows: number }
+
+export async function checkPnl(file: File, exp: PnlExpect): Promise<CheckItem[]> {
+  const rows = await readXlsx(file, /транзакц/i);
+  const header = (rows[0] ?? []).map((h) => String(h ?? '').trim().toLowerCase());
+  const col = (...n: string[]) => header.findIndex((h) => n.some((x) => h === x || h.includes(x)));
+  const iCat = col('category', 'категор'), iGmv = col('gmv'), iCom = col('commission', 'комисс'), iRev = col('revenue', 'выручка'), iMonth = col('month', 'месяц');
+  const items: CheckItem[] = [];
+  const missing = [['category', iCat], ['gmv', iGmv], ['month', iMonth], ['commission', iCom], ['revenue', iRev]].filter(([, i]) => i === -1).map(([n]) => n);
+  items.push({ label: 'На листе «Транзакции» добавлены столбцы month, commission, revenue', ok: !missing.length, detail: missing.length ? `Не найдены: ${missing.join(', ')}` : undefined });
+  if (missing.length) return items;
+  const data = rows.slice(1).filter((r) => r[iGmv] !== null && r[iGmv] !== undefined);
+  items.push({ label: `Все ${exp.rows} транзакций на месте`, ok: data.length === exp.rows, detail: `Строк: ${data.length}` });
+  const badMonth = data.filter((r) => typeof r[iMonth] !== 'number' || r[iMonth]! < 1 || r[iMonth]! > 6).length;
+  items.push({ label: 'month — номер месяца 1–6 (формула MONTH)', ok: badMonth === 0, detail: badMonth ? `Неверных строк: ${badMonth}` : undefined });
+  const badCom = data.filter((r) => Math.abs(Number(r[iCom]) - (exp.comm[String(r[iCat])] ?? -1)) > 1e-9).length;
+  items.push({ label: 'commission подтянута из справочника по категории (XLOOKUP)', ok: badCom === 0, detail: badCom ? `Неверных строк: ${badCom}` : undefined });
+  const badRev = data.filter((r) => Math.abs(Number(r[iRev]) - Number(r[iGmv]) * Number(r[iCom])) > 0.5).length;
+  items.push({ label: 'revenue = gmv × commission', ok: badRev === 0, detail: badRev ? `Неверных строк: ${badRev}` : undefined });
+  const total = data.reduce((a, r) => a + Number(r[iRev] || 0), 0);
+  items.push({ label: 'Итоговая выручка совпадает с эталоном', ok: Math.abs(total - exp.revenue) < 1, detail: `У вас: ${Math.round(total).toLocaleString('ru-RU')}` });
+  const names = await sheetNames(file);
+  items.push({ label: 'Есть отдельный лист с отчётом P&L', ok: names.some((n) => /p&l|pnl|p-l|отч[её]т|опиу/i.test(n)), detail: `Листы: ${names.join(', ')}` });
+  return items;
+}
+
+// ─────────── График платежей: лист «График»
+export interface LoanExpect { n: number; pmt: number; int1: number; bal6: number }
+
+export async function checkLoan(file: File, exp: LoanExpect): Promise<CheckItem[]> {
+  const rows = await readXlsx(file, /график/i);
+  const header = (rows[0] ?? []).map((h) => String(h ?? '').trim().toLowerCase());
+  // startsWith: «Дата платежа» не должна совпасть со столбцом «Платёж»
+  const col = (...n: string[]) => header.findIndex((h) => n.some((x) => h.startsWith(x)));
+  const iPay = col('платёж', 'платеж'), iInt = col('процент'), iBody = col('тело'), iBal = col('остаток'), iDate = col('дата');
+  const items: CheckItem[] = [];
+  const missing = [['Платёж', iPay], ['Проценты', iInt], ['Тело долга', iBody], ['Остаток', iBal]].filter(([, i]) => i === -1).map(([n]) => n);
+  items.push({ label: 'На листе «График» есть столбцы Платёж, Проценты, Тело долга, Остаток', ok: !missing.length, detail: missing.length ? `Не найдены: ${missing.join(', ')}` : undefined });
+  if (missing.length) return items;
+  const data = rows.slice(1).filter((r) => typeof r[iPay] === 'number');
+  const near = (a: unknown, b: number, tol = 0.05) => Math.abs(Number(a) - b) <= tol;
+  items.push({ label: `${exp.n} строк платежей, все значения — числа (формулы, а не текст)`, ok: data.length === exp.n, detail: `Строк с числовым платежом: ${data.length}` });
+  items.push({ label: 'Платёж во всех строках равен PMT', ok: data.length > 0 && data.every((r) => near(r[iPay], exp.pmt)), detail: `Ожидается ≈ ${exp.pmt.toLocaleString('ru-RU')}` });
+  items.push({ label: 'Проценты первого месяца верные', ok: near(data[0]?.[iInt], exp.int1), detail: `У вас: ${data[0]?.[iInt] ?? '—'}` });
+  items.push({ label: 'Проценты + тело долга = платёж в каждой строке', ok: data.every((r) => near(Number(r[iInt]) + Number(r[iBody]), Number(r[iPay]), 0.05)) });
+  items.push({ label: 'Остаток после 6-го платежа верный', ok: near(data[5]?.[iBal], exp.bal6, 0.5), detail: `У вас: ${data[5]?.[iBal] ?? '—'}` });
+  items.push({ label: 'Остаток после последнего платежа = 0', ok: near(data[data.length - 1]?.[iBal], 0, 1), detail: `У вас: ${data[data.length - 1]?.[iBal] ?? '—'}` });
+  if (iDate !== -1) items.push({ label: 'Даты платежей — настоящие даты (EDATE), а не текст', ok: data.every((r) => typeof r[iDate] === 'number') });
+  return items;
+}
+
+// ─────────── Airflow DAG: статическая проверка .py файла
+export async function checkDag(file: File): Promise<CheckItem[]> {
+  const code = await file.text();
+  const has = (re: RegExp) => re.test(code);
+  const taskCount = (code.match(/=\s*(PythonOperator|BashOperator|EmptyOperator|PostgresOperator|SQLExecuteQueryOperator|EmailOperator)\s*\(|@task\b/g) ?? []).length;
+  return [
+    { label: 'Импортирован Airflow и объявлен DAG', ok: has(/from airflow/) && has(/DAG\s*\(|@dag\b/) },
+    { label: 'Ежедневное расписание (schedule="@daily" или cron)', ok: has(/schedule(_interval)?\s*=\s*["'](@daily|\d+ \d+ \* \* \*)["']/) },
+    { label: 'Задан start_date и catchup=False', ok: has(/start_date\s*=/) && has(/catchup\s*=\s*False/) },
+    { label: 'Повторы при ошибке (retries в default_args)', ok: has(/retries["']?\s*[:=]\s*[1-9]/) },
+    { label: 'Минимум 3 задачи', ok: taskCount >= 3, detail: `Найдено задач: ${taskCount}` },
+    { label: 'Зависимости между задачами (>> или set_downstream)', ok: has(/>>|set_downstream|set_upstream/) },
+    { label: 'Загрузка курсов из API ЦБ РУз (cbu.uz)', ok: has(/cbu\.uz/) },
+    { label: 'Нет паролей и токенов в коде', ok: !has(/(password|token|secret)\s*=\s*["'][^"']{4,}["']/i), detail: 'Храните секреты в Airflow Connections/Variables' },
+  ];
 }

@@ -18,6 +18,7 @@ export const REF_GROUPS = [
   { id: 'pandas', title: 'pandas' },
   { id: 'stats', title: 'Статистика' },
   { id: 'present', title: 'Презентации' },
+  { id: 'english', title: 'English' },
 ];
 
 type Row = [cat: string, name: string, syntax: string, desc: string, example?: string];
@@ -231,6 +232,33 @@ const PRESENT: Row[] = [
   ['PowerPoint', 'Область выделения', 'Alt+F10', 'Имена, порядок и видимость объектов на слайде.'],
 ];
 
+const ENGLISH: Row[] = [
+  ['P&L', 'Revenue', 'Выручка', 'Revenue grew 18% year over year.'],
+  ['P&L', 'COGS', 'Cost of goods sold — себестоимость', 'COGS rose faster than revenue.'],
+  ['P&L', 'Gross margin', 'Валовая маржа', 'Gross margin improved by 2 pp.'],
+  ['P&L', 'OPEX', 'Operating expenses — операционные расходы', 'OPEX stayed flat in Q3.'],
+  ['P&L', 'Net income', 'Чистая прибыль', 'Net income reached UZS 12 billion.'],
+  ['Баланс', 'Accounts receivable', 'Дебиторская задолженность', 'Receivables increased with BNPL growth.'],
+  ['Баланс', 'Working capital', 'Оборотный капитал', 'Working capital absorbed cash.'],
+  ['Cash flow', 'Free cash flow', 'Свободный денежный поток', 'FCF turned positive.'],
+  ['Cash flow', 'Capex', 'Capital expenditure — капзатраты', 'Capex was 6% of revenue.'],
+  ['Банк', 'Loan portfolio', 'Кредитный портфель', 'The loan portfolio doubled.'],
+  ['Банк', 'Days past due (DPD)', 'Дни просрочки', '30+ DPD share rose to 9%.'],
+  ['Банк', 'Non-performing loans', 'Неработающие кредиты (NPL, 90+)', 'NPL ratio was 5.7%.'],
+  ['Банк', 'Provisions', 'Резервы под потери', 'Provisions increased due to higher PD.'],
+  ['Банк', 'Net interest margin', 'Чистая процентная маржа', 'NIM compressed by 40 bps.'],
+  ['Динамика', 'Year over year (YoY)', 'Год к году', 'Revenue +12% YoY.'],
+  ['Динамика', 'Percentage point (pp)', 'Процентный пункт', 'Margin declined by 1.5 pp.'],
+  ['Динамика', 'Mainly driven by', 'В основном за счёт', 'Growth was mainly driven by Apparel.'],
+  ['Динамика', 'Partially offset by', 'Частично компенсировано', '…partially offset by lower Electronics sales.'],
+  ['Динамика', 'Remained flat', 'Осталось без изменений', 'Take rate remained flat.'],
+  ['Динамика', 'Below budget', 'Ниже плана', 'October revenue was 1.4% below budget.'],
+  ['Карьера', 'Built', 'Создал, построил', 'Built a Power BI dashboard with 25 DAX measures.'],
+  ['Карьера', 'Automated', 'Автоматизировал', 'Automated a daily FX pipeline with Airflow.'],
+  ['Карьера', 'Key takeaway', 'Главный вывод', 'The key takeaway is that delivery costs grow faster than revenue.'],
+  ['Карьера', 'Get back to you', 'Вернусь с ответом', "I'll double-check and get back to you by end of day."],
+];
+
 export const REFERENCE: RefItem[] = [
   ...build('excel', EXCEL),
   ...build('fin', FIN),
@@ -241,4 +269,5 @@ export const REFERENCE: RefItem[] = [
   ...build('pandas', PANDAS),
   ...build('stats', STATS),
   ...build('present', PRESENT),
+  ...build('english', ENGLISH),
 ];

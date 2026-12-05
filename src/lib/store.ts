@@ -30,6 +30,34 @@ export interface CardState {
   due: string; // YYYY-MM-DD
 }
 
+export interface PublicProfileSettings {
+  enabled: boolean;
+  slug: string;
+  name: string;
+  headline: string;
+  about: string;
+  city: string;
+  linkedin: string;
+  github: string;
+  telegram: string;
+  email: string;
+  openToWork: boolean;
+}
+
+export const emptyProfile = (): PublicProfileSettings => ({
+  enabled: false,
+  slug: '',
+  name: '',
+  headline: 'Finance Data Analyst | SQL · Power BI · Python · Excel',
+  about: '',
+  city: 'Ташкент',
+  linkedin: '',
+  github: '',
+  telegram: '',
+  email: '',
+  openToWork: true,
+});
+
 export interface State {
   version: 1;
   startDate: string;
@@ -47,6 +75,9 @@ export interface State {
   notes: Record<string, string>;
   practice: Record<string, string>; // 'labId:qId' -> ответ пользователя
   uploads: Record<string, { ok: boolean; passed: number; total: number; date: string }>;
+  profile: PublicProfileSettings;
+  interviews: { id: string; date: string; mode: string; score: number; total: number; minutes: number }[];
+  projectSteps: Record<string, boolean>; // 'projectId:stepId' -> выполнено
   brand: { posts: number; connections: number; followers: number; commits: number; inbound: number };
 }
 
@@ -76,6 +107,9 @@ function initial(): State {
     notes: {},
     practice: {},
     uploads: {},
+    profile: emptyProfile(),
+    interviews: [],
+    projectSteps: {},
     brand: { posts: 0, connections: 0, followers: 0, commits: 0, inbound: 0 },
   };
 }
@@ -132,6 +166,9 @@ export function isFresh(s: State) {
     !Object.values(s.notes).some(Boolean) &&
     !Object.values(s.practice ?? {}).some(Boolean) &&
     !Object.keys(s.uploads ?? {}).length &&
+    !(s.interviews ?? []).length &&
+    !Object.values(s.projectSteps ?? {}).some(Boolean) &&
+    !s.profile?.name &&
     !Object.values(s.brand).some(Boolean)
   );
 }

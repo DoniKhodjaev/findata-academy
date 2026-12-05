@@ -1,7 +1,18 @@
 import { useMemo, useState } from 'react';
 import { EXCEL_LEVELS, EXCEL_TASKS } from '../data/excelTasks';
 import { useStore, setState } from '../lib/store';
-import { evaluate, sameValue, colName } from '../lib/formula';
+// Движок формул (HyperFormula, ~800 КБ) грузится только при первой проверке — страница открывается быстрее
+const loadFormula = () => import('../lib/formula');
+function colName(i: number) {
+  let s = '';
+  i++;
+  while (i > 0) {
+    const m = (i - 1) % 26;
+    s = String.fromCharCode(65 + m) + s;
+    i = Math.floor((i - 1) / 26);
+  }
+  return s;
+}
 import { annuitySchedule, diffSchedule, npv, irr, rate, normCdf, normInv } from '../lib/finance';
 import { Badge, Button, Card, Page, Progress, Tabs, fmt } from '../components/ui';
 
@@ -29,7 +40,9 @@ function Trainer() {
   const [hint, setHint] = useState(false);
   const solvedCount = Object.keys(solved).length;
 
-  function check() {
+  async function check() {
+    setRes({ tone: 'info', text: '⏳ Считаю…' });
+    const { evaluate, sameValue } = await loadFormula();
     const user = evaluate(task.sheet, formula);
     const exp = evaluate(task.sheet, task.answer);
     if (!user.ok) return setRes({ tone: 'err', text: /not a formula|NAME|parse/i.test(user.error) ? `Формула не распознана (${user.error}). Используйте английские названия функций: SUM, а не СУММ; SUMIFS, а не СУММЕСЛИМН.` : `Ошибка формулы: ${user.error}` });
@@ -89,12 +102,12 @@ function Trainer() {
         <Card className="p-3">
           <div className="flex items-center gap-2">
             <span className="rounded-lg bg-[#efebe1] px-2 py-2 font-mono text-sm font-bold">fx</span>
-            <input value={formula} onChange={(e) => setInput((c) => ({ ...c, [id]: e.target.value }))} onKeyDown={(e) => e.key === 'Enter' && check()} spellCheck={false} className="code w-full rounded-lg border border-line px-3 py-2 text-[15px] outline-none focus:border-mint" placeholder="=SUM(F2:F11)" />
-            <Button onClick={check}>Проверить</Button>
+            <input value={formula} onChange={(e) => setInput((c) => ({ ...c, [id]: e.target.value }))} onKeyDown={(e) => e.key === 'Enter' && void check()} spellCheck={false} className="code w-full rounded-lg border border-line px-3 py-2 text-[15px] outline-none focus:border-mint" placeholder="=SUM(F2:F11)" />
+            <Button onClick={() => void check()}>Проверить</Button>
           </div>
           <p className="mt-2 px-1 text-xs text-slate-500">Названия функций — английские. Разделитель — запятая (точка с запятой тоже работает). Enter — проверить.</p>
         </Card>
-        {res && <div className={`rounded-xl px-4 py-3 text-[15px] font-semibold ${res.tone === 'ok' ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`}>{res.text}</div>}
+        {res && <div className={`rounded-xl px-4 py-3 text-[15px] font-semibold ${res.tone === 'ok' ? 'bg-emerald-100 text-emerald-900' : res.tone === 'info' ? 'bg-slate-100' : 'bg-rose-100 text-rose-900'}`}>{res.text}</div>}
       </div>
     </div>
   );

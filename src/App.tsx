@@ -1,26 +1,47 @@
 import { lazy, Suspense } from 'react';
-import { HashRouter, Route, Routes } from 'react-router-dom';
+import { HashRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import Dashboard from './pages/Dashboard';
-import { RoadmapList, WeekPage } from './pages/Roadmap';
-import { LearnList, LessonPage } from './pages/Learn';
-
-import Reference from './pages/Reference';
-import { QuizList, QuizPage } from './pages/Quiz';
-import { Certs, Portfolio, Brand, Jobs } from './pages/Career';
-import Journal from './pages/Journal';
-import Settings from './pages/Settings';
-import { PracticeList, LabPage } from './pages/Practice';
-import Present from './pages/Present';
+// Все страницы, кроме дашборда, грузятся по требованию — первый экран открывается быстрее
+const RoadmapList = lazy(() => import('./pages/Roadmap').then((m) => ({ default: m.RoadmapList })));
+const WeekPage = lazy(() => import('./pages/Roadmap').then((m) => ({ default: m.WeekPage })));
+const LearnList = lazy(() => import('./pages/Learn').then((m) => ({ default: m.LearnList })));
+const LessonPage = lazy(() => import('./pages/Learn').then((m) => ({ default: m.LessonPage })));
+const Reference = lazy(() => import('./pages/Reference'));
+const QuizList = lazy(() => import('./pages/Quiz').then((m) => ({ default: m.QuizList })));
+const QuizPage = lazy(() => import('./pages/Quiz').then((m) => ({ default: m.QuizPage })));
+const Certs = lazy(() => import('./pages/Career').then((m) => ({ default: m.Certs })));
+const Portfolio = lazy(() => import('./pages/Career').then((m) => ({ default: m.Portfolio })));
+const Brand = lazy(() => import('./pages/Career').then((m) => ({ default: m.Brand })));
+const Jobs = lazy(() => import('./pages/Career').then((m) => ({ default: m.Jobs })));
+const Journal = lazy(() => import('./pages/Journal'));
+const Settings = lazy(() => import('./pages/Settings'));
+const PracticeList = lazy(() => import('./pages/Practice').then((m) => ({ default: m.PracticeList })));
+const LabPage = lazy(() => import('./pages/Practice').then((m) => ({ default: m.LabPage })));
+const Present = lazy(() => import('./pages/Present'));
+const ProjectsList = lazy(() => import('./pages/Projects').then((m) => ({ default: m.ProjectsList })));
+const ProjectPage = lazy(() => import('./pages/Projects').then((m) => ({ default: m.ProjectPage })));
+const Interview = lazy(() => import('./pages/Interview'));
+const PublicProfile = lazy(() => import('./pages/PublicProfile'));
 
 // Тяжёлые песочницы грузятся только при открытии
 const SqlLab = lazy(() => import('./pages/SqlLab'));
 const PyLab = lazy(() => import('./pages/PyLab'));
 const ExcelLab = lazy(() => import('./pages/ExcelLab'));
 
-export default function App() {
+function Shell() {
+  const loc = useLocation();
+  // Публичная страница для рекрутеров — без меню платформы
+  if (loc.pathname.startsWith('/u/')) {
+    return (
+      <Suspense fallback={<div className="p-10 text-slate-500">Загрузка…</div>}>
+        <Routes>
+          <Route path="/u/:slug" element={<PublicProfile />} />
+        </Routes>
+      </Suspense>
+    );
+  }
   return (
-    <HashRouter>
       <Layout>
         <Suspense fallback={<div className="p-10 text-slate-500">Загрузка…</div>}>
           <Routes>
@@ -36,6 +57,9 @@ export default function App() {
             <Route path="/practice" element={<PracticeList />} />
             <Route path="/practice/:id" element={<LabPage />} />
             <Route path="/present" element={<Present />} />
+            <Route path="/projects" element={<ProjectsList />} />
+            <Route path="/projects/:id" element={<ProjectPage />} />
+            <Route path="/interview" element={<Interview />} />
             <Route path="/quiz" element={<QuizList />} />
             <Route path="/quiz/:id" element={<QuizPage />} />
             <Route path="/certs" element={<Certs />} />
@@ -48,6 +72,13 @@ export default function App() {
           </Routes>
         </Suspense>
       </Layout>
+  );
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <Shell />
     </HashRouter>
   );
 }

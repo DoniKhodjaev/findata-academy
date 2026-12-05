@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Проверки перед публикацией: типы, тесты, все эталонные решения задач
+      - run: npm run ci
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

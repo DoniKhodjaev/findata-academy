@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { REFERENCE, REF_GROUPS, type RefItem } from '../data/reference';
 import { useStore, setState, today, toISO } from '../lib/store';
 import { Badge, Button, Card, Page, Tabs } from '../components/ui';
+import { Mascot } from '../components/Mascot';
 
 const INTERVALS = [0, 1, 3, 7, 14, 30]; // дни для коробок Лейтнера 0..5
 
@@ -70,7 +71,7 @@ function Flashcards() {
           )}
         </Card>
       ) : (
-        <Card className="p-8 text-center"><div className="text-4xl">🎉</div><p className="mt-2 font-semibold">На сегодня всё повторено. Возвращайся завтра!</p></Card>
+        <Card className="p-8 text-center"><Mascot pose="celebrate" size={120} className="mx-auto" /><p className="mt-2 font-semibold">На сегодня всё повторено. Возвращайся завтра!</p></Card>
       )}
       <p className="mt-3 text-center text-xs text-slate-500">Интервальное повторение (система Лейтнера): «помню» — карточка вернётся через 1 → 3 → 7 → 14 → 30 дней, «не помню» — сегодня ещё раз.</p>
     </div>

@@ -3,6 +3,15 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase, redirectUrl } from './supabase';
 import { getState, applyRemoteState, onLocalChange, isFresh, type State } from './store';
 import { mergeStates } from './merge';
+import { publishProfile } from './profile';
+
+let lastProfilePush = 0;
+function maybePublishProfile() {
+  const st = getState();
+  if (!st.profile?.enabled || Date.now() - lastProfilePush < 60_000) return;
+  lastProfilePush = Date.now();
+  publishProfile(st).catch(() => {});
+}
 
 /**
  * Автосинхронизация прогресса с Supabase.
@@ -100,6 +109,7 @@ async function doSync() {
     meta = { ...meta, remoteVersion: data.updated_at, dirty: changeCounter !== counterAtSend };
     saveMeta();
     if (meta.dirty) rerun = true;
+    maybePublishProfile();
   }
   setInfo({ status: 'saved', lastSync: Date.now() });
 }

@@ -10,6 +10,7 @@ const NAV: { group: string; items: { to: string; label: string; icon: string }[]
       { to: '/', label: 'Дашборд', icon: '🏠' },
       { to: '/roadmap', label: 'Роадмап 20 недель', icon: '🗺️' },
       { to: '/learn', label: 'Уроки', icon: '📚' },
+      { to: '/projects', label: 'Большие проекты', icon: '🏗️' },
     ],
   },
   {
@@ -30,6 +31,7 @@ const NAV: { group: string; items: { to: string; label: string; icon: string }[]
       { to: '/certs', label: 'Сертификаты', icon: '🏅' },
       { to: '/portfolio', label: 'Портфолио', icon: '💼' },
       { to: '/brand', label: 'Личный бренд', icon: '📣' },
+      { to: '/interview', label: 'Тренажёр собеседования', icon: '⏱️' },
       { to: '/jobs', label: 'Поиск работы', icon: '🎯' },
       { to: '/journal', label: 'Дневник', icon: '📓' },
     ],
@@ -47,10 +49,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const nav = (
     <nav className="flex h-full flex-col gap-5 overflow-y-auto px-3 py-5 scrollbar-thin">
       <NavLink to="/" className="flex items-center gap-2.5 px-2">
-        <svg viewBox="0 0 32 32" className="h-8 w-8">
-          <rect width="32" height="32" rx="8" fill="#10b981" />
-          <path d="M7 23l6-7 5 4 7-10" stroke="#0f1b2d" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <img src={`${import.meta.env.BASE_URL}icons/favicon-64.png`} alt="Бари" className="h-9 w-9 rounded-lg" />
         <div>
           <div className="text-[15px] font-extrabold leading-tight text-white">FinData Academy</div>
           <div className="text-[11px] font-medium text-slate-400">Finance Data Analyst · 20 недель</div>

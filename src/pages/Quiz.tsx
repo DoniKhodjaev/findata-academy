@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { QUIZZES } from '../data/quizzes';
 import { useStore, setState, today } from '../lib/store';
 import { Button, Card, Page, Progress } from '../components/ui';
+import { Mascot } from '../components/Mascot';
 
 export function QuizList() {
   const scores = useStore((s) => s.quiz);
@@ -63,7 +64,7 @@ export function QuizPage() {
     return (
       <Page title={`${quiz.icon} ${quiz.title}`}>
         <Card className="mx-auto max-w-xl p-8 text-center">
-          <div className="text-5xl">{p >= 80 ? '🏆' : p >= 50 ? '💪' : '📚'}</div>
+          <Mascot pose={p >= 80 ? 'celebrate' : p >= 50 ? 'cheer' : 'oops'} size={140} className="mx-auto" />
           <div className="mt-3 text-3xl font-extrabold">{score} / {quiz.questions.length}</div>
           <p className="mt-2 text-slate-600">{p >= 80 ? 'Отлично — модуль освоен!' : 'Повтори уроки модуля и попробуй ещё раз.'}</p>
           <div className="mt-5 flex justify-center gap-2">

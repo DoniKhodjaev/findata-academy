@@ -167,6 +167,7 @@ const PRICE = { Электроника: [900, 9000], Одежда: [80, 650], Д
   const gmvByCat = Object.fromEntries(CATS.map((c) => [c, sum(tx.filter((t) => t.category === c).map((t) => t.gmv))]));
   PNL = { revByMonth, revByCat, gmvByMonth, gmvByCat, costs, totalRev, totalCost, COMM };
   answers['excel-pnl'] = {
+    _check: { comm: COMM, revenue: round(totalRev), rows: tx.length },
     gmv_q1: sum(tx.filter((t) => t.month <= 3).map((t) => t.gmv)),
     revenue: round(totalRev),
     top_cat: Object.entries(revByCat).sort((a, b) => b[1] - a[1])[0][0],
@@ -205,6 +206,7 @@ const PRICE = { Электроника: [900, 9000], Одежда: [80, 650], Д
   g.columns.forEach((c) => (c.width = 16));
   await wb.xlsx.writeFile(path('loan_task.xlsx'));
   answers['excel-loan'] = {
+    _check: { n, pmt: round(pmt, 2), int1: round(P * r, 2), bal6: round(bal, 2) },
     pmt: round(pmt, 2),
     int1: round(P * r, 2),
     bal6: round(bal, 2),
@@ -276,6 +278,13 @@ const PRICE = { Электроника: [900, 9000], Одежда: [80, 650], Д
     par30: Number(await one(`SELECT ROUND(SUM(amount) FILTER (WHERE dpd>30)*100.0/SUM(amount),2) FROM loans WHERE status<>'closed'`)),
     best_month: await one(`SELECT TO_CHAR(DATE_TRUNC('month',o.order_date),'YYYY-MM') FROM orders o JOIN order_items i USING(order_id) WHERE o.status='delivered' AND o.order_date>='2026-01-01' GROUP BY 1 ORDER BY SUM(i.quantity*i.price) DESC LIMIT 1`),
     top_home: await one(`SELECT s.seller_name FROM orders o JOIN order_items i USING(order_id) JOIN products p USING(product_id) JOIN sellers s ON s.seller_id=p.seller_id WHERE o.status='delivered' AND p.category='Дом' GROUP BY 1 ORDER BY SUM(i.quantity*i.price) DESC LIMIT 1`),
+  };
+  answers['clickhouse'] = {
+    buyers2026: Number(await one(`SELECT COUNT(DISTINCT customer_id) FROM orders WHERE status='delivered' AND order_date >= '2026-01-01'`)),
+    cancel_pct: Number(await one(`SELECT ROUND(COUNT(*) FILTER (WHERE status='cancelled')*100.0/COUNT(*),2) FROM orders WHERE order_date >= '2026-01-01'`)),
+    avg_items: Number(await one(`SELECT ROUND(AVG(n),2) FROM (SELECT order_id, SUM(quantity) n FROM order_items GROUP BY 1) t`)),
+    top_cat: await one(`SELECT p.category FROM orders o JOIN order_items i USING(order_id) JOIN products p USING(product_id) WHERE o.status='delivered' AND o.order_date >= '2026-01-01' GROUP BY 1 ORDER BY SUM(i.quantity*i.price) DESC LIMIT 1`),
+    p90_delivery: Number(await one(`SELECT PERCENTILE_DISC(0.9) WITHIN GROUP (ORDER BY delivery_days) FROM orders WHERE status='delivered'`)),
   };
   await db.close();
 }
@@ -534,6 +543,153 @@ const PRICE = { Электроника: [900, 9000], Одежда: [80, 650], Д
     s.addText('Выручка = GMV × комиссия категории. EBITDA = выручка − доставка − маркетинг − зарплаты − IT. Возвраты и отмены не учитываются. Курс и инфляция не корректируются.', { x: 0.5, y: 1.6, w: 12.3, h: 3, fontFace: F, fontSize: 16, color: '374151', valign: 'top' });
   }
   await g.writeFile({ fileName: path('template_analytics.pptx') });
+}
+
+// ═════════ 10. Доставка (dark store): юнит-экономика заказа и курьера
+{
+  const r = rng(1010);
+  const ZONES = ['Юнусабад', 'Чиланзар', 'Мирзо-Улугбек', 'Яккасарай', 'Сергели'];
+  const ZONE_DIST = { 'Юнусабад': [12, 4], 'Чиланзар': [16, 5], 'Мирзо-Улугбек': [13, 4], 'Яккасарай': [11, 3], 'Сергели': [24, 7] }; // мин: среднее, разброс
+  const couriers = Array.from({ length: 40 }, (_, i) => `C${String(i + 1).padStart(3, '0')}`);
+  const orders = [];
+  const shifts = new Map();
+  for (let day = 0; day < 30; day++) {
+    const date = new Date(Date.UTC(2026, 9, 1 + day));
+    const n = 260 + int(r, -40, 60) + (date.getUTCDay() === 6 || date.getUTCDay() === 0 ? 70 : 0);
+    for (let k = 0; k < n; k++) {
+      const zone = pick(r, ZONES, [24, 26, 22, 16, 12]);
+      const hour = pick(r, [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22], [3, 4, 5, 7, 7, 6, 5, 6, 8, 10, 11, 10, 8, 5]);
+      const items = int(r, 1, 9);
+      const basket = round(items * (18000 + r() * 30000), -3);
+      const [mu, sd] = ZONE_DIST[zone];
+      const minutes = Math.max(6, Math.round(mu + sd * (r() + r() + r() - 1.5) * 1.6 + (hour >= 18 && hour <= 20 ? 4 : 0)));
+      const courier = pick(r, couriers);
+      const promo = r() < 0.18 ? round(basket * 0.15, -3) : 0;
+      const cancelled = r() < 0.03 ? 1 : 0;
+      const ts = new Date(date.getTime() + hour * 3600000 + int(r, 0, 3599) * 1000);
+      orders.push({ order_id: `D${200000 + orders.length}`, ts: ts.toISOString().slice(0, 19).replace('T', ' '), zone, items, basket_value: basket, promo_discount: promo, delivery_min: minutes, courier_id: courier, cancelled });
+      const key = `${courier}|${iso(date)}`;
+      shifts.set(key, (shifts.get(key) ?? 0) + (cancelled ? 0 : 1));
+    }
+  }
+  const shiftRows = [...shifts.entries()].map(([k, cnt]) => {
+    const [courier_id, date] = k.split('|');
+    const hours = Math.min(12, Math.max(4, Math.round(cnt / 1.9)));
+    return { courier_id, date, hours, orders: cnt, pay: hours * 25000 + cnt * 6000 };
+  });
+  writeFileSync(out('delivery_orders.csv'), csv([Object.keys(orders[0]), ...orders.map((o) => Object.values(o))]));
+  writeFileSync(out('courier_shifts.csv'), csv([Object.keys(shiftRows[0]), ...shiftRows.map((o) => Object.values(o))]));
+  const econ = { commission_rate: 0.22, packaging_per_order: 3500, acquiring_rate: 0.012, rent_month: 95_000_000, staff_month: 120_000_000 };
+  writeFileSync(out('delivery_assumptions.csv'), csv([['parameter', 'value', 'comment'], ['commission_rate', econ.commission_rate, 'наценка магазина на корзину (валовая маржа товара)'], ['packaging_per_order', econ.packaging_per_order, 'сум на заказ'], ['acquiring_rate', econ.acquiring_rate, 'доля от оплаченной суммы'], ['rent_month', econ.rent_month, 'аренда дарксторов, сум в месяц'], ['staff_month', econ.staff_month, 'сборщики и менеджеры, сум в месяц']]));
+  const ok = orders.filter((o) => !o.cancelled);
+  const gm = sum(ok.map((o) => o.basket_value * econ.commission_rate - o.promo_discount));
+  const variable = sum(ok.map((o) => econ.packaging_per_order + (o.basket_value - o.promo_discount) * econ.acquiring_rate));
+  const courierCost = sum(shiftRows.map((s) => s.pay));
+  const cm = gm - variable - courierCost;
+  const late = ok.filter((o) => o.delivery_min > 25).length / ok.length;
+  const byZone = ZONES.map((z) => [z, sum(ok.filter((o) => o.zone === z).map((o) => o.delivery_min)) / ok.filter((o) => o.zone === z).length]).sort((a, b) => b[1] - a[1]);
+  const cmPerOrder = cm / ok.length;
+  const fixed = econ.rent_month + econ.staff_month;
+  answers['delivery-unit'] = {
+    orders: ok.length,
+    aov: round(sum(ok.map((o) => o.basket_value)) / ok.length),
+    uph: round(ok.length / sum(shiftRows.map((s) => s.hours)), 2),
+    courier_cpo: round(courierCost / ok.length),
+    cm_order: round(cmPerOrder),
+    late: round(late * 100, 1),
+    slow_zone: byZone[0][0],
+    ebitda: round(cm - fixed),
+    breakeven_orders: Math.ceil(fixed / cmPerOrder),
+  };
+}
+
+// ═════════ 11. Коллекшн: эффективность взыскания просроченной рассрочки
+{
+  const r = rng(1111);
+  const CH = { call: 900, sms: 60, push: 0, visit: 45000 }; // стоимость контакта, сум
+  const rows = [];
+  for (let i = 0; i < 6000; i++) {
+    const bucket = pick(r, ['1-30', '31-60', '61-90', '90+'], [55, 22, 12, 11]);
+    const debt = int(r, 3, 120) * 100000;
+    const channel = bucket === '1-30' ? pick(r, ['sms', 'push', 'call'], [40, 30, 30]) : bucket === '90+' ? pick(r, ['call', 'visit'], [70, 30]) : pick(r, ['call', 'sms', 'visit'], [60, 25, 15]);
+    const base = { '1-30': 0.62, '31-60': 0.38, '61-90': 0.22, '90+': 0.1 }[bucket];
+    const chBoost = { sms: -0.08, push: -0.12, call: 0.04, visit: 0.12 }[channel];
+    const contacts = channel === 'visit' ? int(r, 1, 2) : int(r, 1, 6);
+    const ptp = r() < base + chBoost + 0.15 ? 1 : 0;
+    const paidShare = ptp ? (r() < 0.7 ? 1 : round(0.2 + r() * 0.6, 2)) : r() < 0.08 ? round(0.1 + r() * 0.3, 2) : 0;
+    rows.push({ case_id: `K${50000 + i}`, month: pick(r, ['2026-08', '2026-09', '2026-10']), bucket, debt_amount: debt, channel, contacts, contact_cost: contacts * CH[channel], promise_to_pay: ptp, paid_amount: round(debt * paidShare, -3), agent_id: channel === 'call' || channel === 'visit' ? `A${String(int(r, 1, 18)).padStart(2, '0')}` : '' });
+  }
+  writeFileSync(out('collection_cases.csv'), csv([Object.keys(rows[0]), ...rows.map((x) => Object.values(x))]));
+  const rec = (xs) => sum(xs.map((x) => x.paid_amount)) / sum(xs.map((x) => x.debt_amount));
+  const byBucket = Object.fromEntries(['1-30', '31-60', '61-90', '90+'].map((b) => [b, rows.filter((x) => x.bucket === b)]));
+  const cure = (xs) => xs.filter((x) => x.paid_amount >= x.debt_amount).length / xs.length;
+  const ptpRows = rows.filter((x) => x.promise_to_pay);
+  const kept = ptpRows.filter((x) => x.paid_amount >= x.debt_amount * 0.99).length / ptpRows.length;
+  const chEff = Object.keys(CH).map((c) => {
+    const xs = rows.filter((x) => x.channel === c && (x.bucket === '31-60'));
+    return xs.length ? [c, sum(xs.map((x) => x.paid_amount)) / Math.max(1, sum(xs.map((x) => x.contact_cost)))] : [c, 0];
+  }).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const agents = {};
+  rows.filter((x) => x.agent_id && x.channel === 'call').forEach((x) => { agents[x.agent_id] ??= [0, 0]; agents[x.agent_id][0] += x.paid_amount; agents[x.agent_id][1] += x.debt_amount; });
+  const bestAgent = Object.entries(agents).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1])[0][0];
+  answers['collection'] = {
+    recovery: round(rec(rows) * 100, 2),
+    rec_1_30: round(rec(byBucket['1-30']) * 100, 2),
+    cure_90: round(cure(byBucket['90+']) * 100, 2),
+    ptp_kept: round(kept * 100, 2),
+    best_channel_31_60: chEff[0][0],
+    cost_per_sum: round(sum(rows.map((x) => x.contact_cost)) / sum(rows.map((x) => x.paid_amount)) * 100, 3),
+    best_agent: bestAgent,
+  };
+}
+
+// ═════════ 12. DCF: оценка финтех-компании
+{
+  const p = { revenue0: 420e9, growth: [0.45, 0.38, 0.3, 0.22, 0.15], ebitda_margin: [0.08, 0.12, 0.16, 0.19, 0.21], da_pct: 0.03, capex_pct: 0.06, nwc_pct: 0.1, tax: 0.15, wacc: 0.22, g: 0.06, net_debt: 180e9, shares: 1e6 };
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Допущения');
+  ws.addRows([
+    ['Параметр', 'Значение', 'Комментарий'],
+    ['Выручка 2026 (факт), сум', p.revenue0, 'год 0'],
+    ['Рост выручки 2027', p.growth[0]], ['Рост выручки 2028', p.growth[1]], ['Рост выручки 2029', p.growth[2]], ['Рост выручки 2030', p.growth[3]], ['Рост выручки 2031', p.growth[4]],
+    ['EBITDA margin 2027', p.ebitda_margin[0]], ['EBITDA margin 2028', p.ebitda_margin[1]], ['EBITDA margin 2029', p.ebitda_margin[2]], ['EBITDA margin 2030', p.ebitda_margin[3]], ['EBITDA margin 2031', p.ebitda_margin[4]],
+    ['Амортизация, % выручки', p.da_pct], ['Capex, % выручки', p.capex_pct], ['Оборотный капитал, % выручки', p.nwc_pct, 'ΔNWC = NWC% × (Выручка_t − Выручка_t−1)'],
+    ['Налог на прибыль', p.tax, 'Узбекистан: 15%'], ['WACC', p.wacc, 'высокая ставка: инфляция и ставка ЦБ'], ['Рост в постпрогнозном периоде (g)', p.g],
+    ['Чистый долг, сум', p.net_debt], ['Количество акций', p.shares],
+  ]);
+  ws.getColumn(1).width = 36; ws.getColumn(2).width = 20; ws.getColumn(3).width = 44; ws.getRow(1).font = { bold: true };
+  for (let i = 3; i <= 18; i++) ws.getCell(`B${i}`).numFmt = '0.0%';
+  ws.getCell('B2').numFmt = '#,##0'; ws.getCell('B20').numFmt = '#,##0';
+  const m = wb.addWorksheet('DCF (заполнить)');
+  m.addRow(['Статья', 2027, 2028, 2029, 2030, 2031]);
+  ['Выручка', 'EBITDA', 'Амортизация', 'EBIT', 'Налог на EBIT', 'NOPAT', '+ Амортизация', '− Capex', '− ΔNWC', 'FCFF', 'Фактор дисконтирования', 'PV FCFF'].forEach((x) => m.addRow([x]));
+  m.getRow(1).font = { bold: true }; m.getColumn(1).width = 24;
+  await wb.xlsx.writeFile(path('dcf_task.xlsx'));
+  let rev = p.revenue0, prev = p.revenue0, pv = 0, fcf1 = 0, lastFcf = 0;
+  for (let t = 0; t < 5; t++) {
+    rev = prev * (1 + p.growth[t]);
+    const ebitda = rev * p.ebitda_margin[t];
+    const da = rev * p.da_pct;
+    const ebit = ebitda - da;
+    const nopat = ebit * (1 - p.tax);
+    const fcf = nopat + da - rev * p.capex_pct - p.nwc_pct * (rev - prev);
+    if (t === 0) fcf1 = fcf;
+    pv += fcf / (1 + p.wacc) ** (t + 1);
+    lastFcf = fcf;
+    prev = rev;
+  }
+  const tv = (lastFcf * (1 + p.g)) / (p.wacc - p.g);
+  const pvTv = tv / (1 + p.wacc) ** 5;
+  const ev = pv + pvTv;
+  answers['dcf'] = {
+    rev2031: round(prev),
+    fcf2027: round(fcf1),
+    pv_fcf: round(pv),
+    tv: round(tv),
+    ev: round(ev),
+    tv_share: round((pvTv / ev) * 100, 1),
+    price: round((ev - p.net_debt) / p.shares),
+  };
 }
 
 writeFileSync(new URL('../src/data/practiceAnswers.json', import.meta.url), JSON.stringify(answers, null, 2) + '\n');

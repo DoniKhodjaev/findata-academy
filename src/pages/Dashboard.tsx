@@ -6,6 +6,8 @@ import { lessonById } from '../data/modules';
 import { useStore, currentWeek, toggleDone, journalStreak } from '../lib/store';
 import { overall, skills, weekProgress } from '../lib/progress';
 import { Card, Page, Progress, Stat, Check, Badge, fmt } from '../components/ui';
+import { MascotSay } from '../components/Mascot';
+import { todayPlan } from '../lib/today';
 
 function Radar({ data }: { data: { k: string; v: number }[] }) {
   const size = 260;
@@ -53,6 +55,10 @@ export default function Dashboard() {
   const todo = visible.map((k) => ({ k, label: labels[keys.indexOf(k)] }));
   const nextCerts = CERTS.filter((c) => c.priority === 3 && s.certs[c.id]?.status !== 'done').slice(0, 4);
   const month = MONTHS[week.month];
+  const plan = todayPlan(s, wk);
+  const planDone = plan.filter((x) => s.done[x.key]).length;
+  const planMin = plan.reduce((a, x) => a + x.minutes, 0);
+  const greet = planDone === plan.length ? 'День закрыт! Ты молодец — серия продолжается 🔥' : streak >= 3 ? `Серия ${streak} дней подряд — не прерывай её! Вот план на сегодня.` : 'Привет! Я Бари. Собрал тебе план на сегодня — начни с первого пункта.';
   const daysLeft = Math.max(0, Math.ceil((new Date(s.startDate).getTime() + (s.track === 'intensive' ? 16 : 20) * 7 * 86400000 - Date.now()) / 86400000));
 
   return (
@@ -86,6 +92,26 @@ export default function Dashboard() {
           <Radar data={skills(s)} />
         </Card>
       </div>
+
+      <Card className="mt-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <MascotSay pose={planDone === plan.length ? 'celebrate' : 'hello'} size={92}>{greet}</MascotSay>
+          <div className="text-right">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">План на сегодня</div>
+            <div className="text-2xl font-extrabold tabular-nums">{planDone}/{plan.length}</div>
+            <div className="text-xs text-slate-500">≈ {Math.round(planMin / 60 * 10) / 10} ч</div>
+          </div>
+        </div>
+        <div className="mt-3 grid gap-1 md:grid-cols-2">
+          {plan.map((it) => (
+            <div key={it.key} className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-slate-50">
+              <input type="checkbox" checked={!!s.done[it.key]} onChange={() => toggleDone(it.key)} className="h-4 w-4 shrink-0 accent-emerald-600" aria-label={it.title} />
+              <Link to={it.to} className={`flex-1 text-[15px] hover:text-emerald-700 ${s.done[it.key] ? 'text-slate-400 line-through' : ''}`}>{it.icon} {it.title}</Link>
+              <span className="shrink-0 text-xs text-slate-400">{it.minutes} мин</span>
+            </div>
+          ))}
+        </div>
+      </Card>
 
       <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat label="Роадмап" value={`${o.roadmapPct}%`} sub={`${o.roadmapDone} из ${o.roadmapTotal} пунктов`} />
