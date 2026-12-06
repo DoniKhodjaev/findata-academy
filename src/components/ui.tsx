@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { Resource } from '../data/types';
@@ -8,8 +8,8 @@ export function Page({ title, subtitle, actions, children }: { title: string; su
     <div className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">{title}</h1>
-          {subtitle && <p className="mt-1 max-w-2xl text-[15px] text-slate-600">{subtitle}</p>}
+          <h1 className="title-accent text-2xl font-extrabold tracking-tight md:text-3xl">{title}</h1>
+          {subtitle && <p className="mt-3 max-w-2xl text-[15px] text-slate-600">{subtitle}</p>}
         </div>
         {actions}
       </div>
@@ -21,14 +21,14 @@ export function Page({ title, subtitle, actions, children }: { title: string; su
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   const bg = /(^|\s)bg-/.test(className) ? '' : 'bg-white';
   const border = /(^|\s)border-(?!0)/.test(className) ? '' : 'border-line';
-  return <div className={`rounded-2xl border ${border} ${bg} p-5 shadow-[0_1px_0_rgba(15,27,45,0.04)] ${className}`}>{children}</div>;
+  return <div className={`card reveal rounded-2xl border ${border} ${bg} p-5 ${className}`}>{children}</div>;
 }
 
 export function Progress({ value, className = '', color = 'bg-mint' }: { value: number; className?: string; color?: string }) {
   const v = Math.max(0, Math.min(100, value));
   return (
     <div className={`h-2 w-full overflow-hidden rounded-full bg-slate-200/70 ${className}`}>
-      <div className={`h-full rounded-full ${color} transition-all`} style={{ width: `${v}%` }} />
+      <div className={`bar h-full rounded-full ${color} transition-[width] duration-700`} style={{ width: `${v}%` }} />
     </div>
   );
 }
@@ -61,7 +61,7 @@ export function Button({
   type?: 'button' | 'submit';
 }) {
   const v = {
-    primary: 'bg-mint text-white hover:bg-emerald-600',
+    primary: 'btn-primary bg-mint text-white',
     dark: 'bg-ink text-white hover:bg-ink-2',
     ghost: 'bg-white border border-line text-ink hover:bg-slate-50',
     danger: 'bg-rose-600 text-white hover:bg-rose-700',
@@ -71,7 +71,7 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${v[variant]} ${className}`}
+      className={`btn inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50 ${v[variant]} ${className}`}
     >
       {children}
     </button>
@@ -123,7 +123,7 @@ export function Stat({ label, value, sub }: { label: string; value: ReactNode; s
   return (
     <Card className="p-4">
       <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</div>
-      <div className="mt-1 text-2xl font-extrabold tabular-nums">{value}</div>
+      <div className="mt-1 text-2xl font-extrabold tabular-nums"><CountUp value={value} /></div>
       {sub && <div className="mt-1 text-sm text-slate-500">{sub}</div>}
     </Card>
   );
@@ -143,6 +143,38 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
       ))}
     </div>
   );
+}
+
+/** Числа «набегают» от нуля при первом показе. Понимает 42, «42%», «12,5». Остальное выводит как есть. */
+export function CountUp({ value }: { value: ReactNode }) {
+  const m = (typeof value === 'number' || typeof value === 'string') ? /^(\d+(?:[.,]\d+)?)(.*)$/.exec(String(value)) : null;
+  const target = m ? parseFloat(m[1].replace(',', '.')) : 0;
+  const decimals = m && /[.,]/.test(m[1]) ? m[1].split(/[.,]/)[1].length : 0;
+  const [shown, setShown] = useState(() => (m && shouldAnimate() ? 0 : target));
+  const from = useRef(shown);
+  useEffect(() => {
+    if (!m || !shouldAnimate()) { setShown(target); return; }
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - start) / 900);
+      const e = 1 - Math.pow(1 - k, 3);
+      const v = a + (target - a) * e;
+      from.current = v;
+      setShown(v);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target]);
+  if (!m) return <>{value}</>;
+  return <>{fmt(shown, decimals)}{m[2]}</>;
+}
+
+function shouldAnimate() {
+  try { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
 }
 
 export const fmt = (n: number, d = 0) => n.toLocaleString('ru-RU', { maximumFractionDigits: d, minimumFractionDigits: d });

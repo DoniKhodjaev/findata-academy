@@ -7,7 +7,7 @@ import { lessonById } from '../data/modules';
 import { useStore, currentWeek, toggleDone, journalStreak } from '../lib/store';
 import { overall, skills, weekProgress } from '../lib/progress';
 import { Card, Page, Progress, Stat, Check, Badge, fmt } from '../components/ui';
-import { MascotSay } from '../components/Mascot';
+import { Mascot, MascotSay } from '../components/Mascot';
 import { todayPlan } from '../lib/today';
 import { pace } from '../lib/pace';
 
@@ -29,7 +29,19 @@ function Radar({ data }: { data: { k: string; v: number }[] }) {
         const [x, y] = pt(i, 1);
         return <line key={i} x1={c} y1={c} x2={x} y2={y} stroke="#e4e0d5" />;
       })}
-      <polygon points={poly} fill="rgba(16,185,129,0.25)" stroke="#10b981" strokeWidth={2} />
+      <defs>
+        <radialGradient id="radar-fill" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" stopColor="#34d399" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#10b981" stopOpacity="0.18" />
+        </radialGradient>
+      </defs>
+      <g className="radar-shape">
+        <polygon points={poly} fill="url(#radar-fill)" stroke="#10b981" strokeWidth={2} strokeLinejoin="round" />
+        {data.map((d, i) => {
+          const [x, y] = pt(i, Math.max(0.03, d.v / 100));
+          return <circle key={d.k} cx={x} cy={y} r={3.5} fill="white" stroke="#10b981" strokeWidth={2} />;
+        })}
+      </g>
       {data.map((d, i) => {
         const [x, y] = pt(i, 1.22);
         return (
@@ -67,7 +79,11 @@ export default function Dashboard() {
   return (
     <Page title="Привет! Продолжаем путь 👋" subtitle={`Старт: ${new Date(s.startDate).toLocaleDateString('ru-RU')} · трек «${s.track === 'intensive' ? 'Интенсив 16 нед.' : 'Стандарт 20 нед.'}» · до финиша ${daysLeft} дн.`}>
       <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="lg:col-span-2 bg-ink text-white border-ink">
+        <Card className="hero lg:col-span-2 bg-ink text-white border-ink">
+          <span aria-hidden className="blob -right-10 -top-16 h-56 w-56 bg-emerald-500/35" />
+          <span aria-hidden className="blob -bottom-20 left-1/3 h-52 w-72 bg-sky-500/20 [animation-delay:-5s]" />
+          <Mascot pose="teach" size={150} className="pointer-events-none absolute -bottom-3 right-2 hidden opacity-95 drop-shadow-[0_10px_25px_rgba(0,0,0,0.35)] xl:block" />
+          <div className="relative xl:pr-36">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`h-2.5 w-2.5 rounded-full ${month.color}`} />
             <span className="text-sm font-semibold text-slate-300">Месяц {week.month} · {month.title}</span>
@@ -79,15 +95,16 @@ export default function Dashboard() {
             <span className="shrink-0 text-sm font-bold tabular-nums">{wp.done}/{wp.total}</span>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link to={`/roadmap/${week.n}`} className="rounded-xl bg-mint px-4 py-2 text-sm font-bold text-ink hover:bg-emerald-400">Открыть неделю →</Link>
+            <Link to={`/roadmap/${week.n}`} className="btn group rounded-xl bg-mint px-4 py-2 text-sm font-bold text-ink shadow-[0_8px_24px_-8px_rgba(16,185,129,0.8)] hover:bg-emerald-400">Открыть неделю <span className="inline-block transition-transform group-hover:translate-x-1">→</span></Link>
             {week.lessons.slice(0, 2).map((id) => {
               const l = lessonById(id);
               return l ? (
-                <Link key={id} to={`/learn/${id}`} className="rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">
+                <Link key={id} to={`/learn/${id}`} className="btn rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/10 backdrop-blur hover:bg-white/20">
                   📖 {l.title}
                 </Link>
               ) : null;
             })}
+          </div>
           </div>
         </Card>
         <Card>
@@ -160,16 +177,16 @@ export default function Dashboard() {
 
       <Card className="mt-5">
         <h3 className="mb-3 text-lg font-extrabold">Прогресс по неделям</h3>
-        <div className="grid grid-cols-7 gap-2 sm:grid-cols-11 md:grid-cols-[repeat(21,minmax(0,1fr))]">
-          {WEEKS.map((w) => {
+        <div className="tiles grid grid-cols-7 gap-2 sm:grid-cols-11 md:grid-cols-[repeat(21,minmax(0,1fr))]">
+          {WEEKS.map((w, i) => {
             const p = weekProgress(s, w.n).pct;
             return (
               <Link
                 key={w.n}
                 to={`/roadmap/${w.n}`}
                 title={`Неделя ${w.n}: ${w.title} — ${p}%`}
-                className={`flex aspect-square items-center justify-center rounded-lg text-xs font-bold transition hover:scale-105 ${w.n === wk ? 'ring-2 ring-ink ring-offset-2' : ''}`}
-                style={{ background: p === 0 ? '#ece8dc' : `rgba(16,185,129,${0.2 + (p / 100) * 0.8})`, color: p > 60 ? 'white' : '#0f1b2d' }}
+                className={`flex aspect-square items-center justify-center rounded-lg text-xs font-bold transition-transform hover:-translate-y-0.5 hover:scale-110 ${w.n === wk ? 'ring-2 ring-ink ring-offset-2' : ''}`}
+                style={{ ['--i' as string]: i, background: p === 0 ? '#ece8dc' : `rgba(16,185,129,${0.2 + (p / 100) * 0.8})`, color: p > 60 ? 'white' : '#0f1b2d' }}
               >
                 {w.n}
               </Link>

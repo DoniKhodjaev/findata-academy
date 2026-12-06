@@ -53,7 +53,7 @@ export function AchievementWatcher() {
   const cur = queue[0];
   if (!cur) return null;
   return (
-    <div role="status" aria-live="polite" className="animate-pop fixed bottom-20 right-3 z-50 flex max-w-sm lg:bottom-5 lg:right-5 items-center gap-3 rounded-2xl border border-emerald-200 bg-white p-3 pr-5 shadow-xl">
+    <div key={cur.title} role="status" aria-live="polite" className="toast-in fixed bottom-20 right-3 z-50 flex max-w-sm lg:bottom-5 lg:right-5 items-center gap-3 rounded-2xl border border-emerald-200 bg-white/95 p-3 pr-5 shadow-[0_20px_50px_-15px_rgba(16,185,129,0.45)] backdrop-blur">
       <Mascot pose="celebrate" size={64} className="shrink-0" />
       <div>
         <div className="font-extrabold">{cur.icon} {cur.title}</div>
